@@ -1,57 +1,52 @@
-
-# --------------------------------------------------
-# Importieren der benötigten Bibliotheken
-# --------------------------------------------------
-
+# Libraries
 import math
 from functools import lru_cache
-
 from geopy.geocoders import Nominatim
 from geopy.extra.rate_limiter import RateLimiter
 from geopy.exc import GeocoderTimedOut, GeocoderServiceError
 
 
 # --------------------------------------------------
-# Geocoding für Start- und Endpunkte
+# Geocoding for starting and ending points
 # --------------------------------------------------
 
-# Geocoder für OpenStreetMap einmalig erstellen.
+# Create the OpenStreetMap geocoder once.
 geocoder = Nominatim(user_agent="wander_routen_finder")
 
-# Zwischen zwei Anfragen mindestens eine Sekunde warten.
-geocode_mit_pause = RateLimiter(
+# Wait at least one second between requests.
+geocode_with_delay = RateLimiter(
     geocoder.geocode,
     min_delay_seconds=1
 )
 
 
 @lru_cache(maxsize=128)
-def ermittle_koordinaten(ort):
+def get_coordinates(place):
     """
-    Wandelt einen Ortsnamen in geografische Koordinaten um.
+    Converts a place name into geographic coordinates.
 
     Args:
-        ort (str): Name des gesuchten Ortes.
+        place (str): Name of the location to search for.
 
     Returns:
-        tuple | None: Breitengrad und Längengrad oder None.
+        tuple | None: Latitude and longitude, or None.
     """
 
-    if not ort or not ort.strip():
+    if not place or not place.strip():
         return None
 
     try:
-        ergebnis = geocode_mit_pause(
-            ort.strip(),
+        result = geocode_with_delay(
+            place.strip(),
             timeout=10
         )
 
-        if ergebnis is None:
+        if result is None:
             return None
 
         return (
-            ergebnis.latitude,
-            ergebnis.longitude
+            result.latitude,
+            result.longitude
         )
 
     except (GeocoderTimedOut, GeocoderServiceError):
@@ -59,198 +54,198 @@ def ermittle_koordinaten(ort):
 
 
 # --------------------------------------------------
-# Sortierfunktionen
+# Sorting functions
 # --------------------------------------------------
 
-def sortiere_nach_name(routen, absteigend=False):
+def sort_by_name(routes, descending=False):
     """
-    Sortiert Wanderrouten alphabetisch nach ihrem Namen.
+    Sorts hiking routes alphabetically by their names.
     """
 
     return sorted(
-        routen,
+        routes,
         key=lambda route: route.name.lower(),
-        reverse=absteigend
+        reverse=descending
     )
 
 
-def sortiere_nach_schwierigkeit(routen, absteigend=False):
+def sort_by_difficulty(routes, descending=False):
     """
-    Sortiert nach dem SAC-Schwierigkeitsgrad.
+    Sorts routes by their SAC difficulty level.
 
-    Die Zahl hinter dem T wird numerisch ausgewertet,
-    damit beispielsweise T2 vor T10 einsortiert wird.
+    The number after the T is evaluated numerically,
+    so T2 is sorted before T10.
     """
 
-    def schwierigkeit_als_zahl(route):
+    def difficulty_as_number(route):
         try:
             return int(
-                route.schwierigkeit.upper().replace("T", "")
+                route.difficulty.upper().replace("T", "")
             )
         except (ValueError, AttributeError):
             return float("inf")
 
     return sorted(
-        routen,
-        key=schwierigkeit_als_zahl,
-        reverse=absteigend
+        routes,
+        key=difficulty_as_number,
+        reverse=descending
     )
 
 
-def sortiere_nach_laenge(routen, absteigend=False):
+def sort_by_distance(routes, descending=False):
     """
-    Sortiert nach Streckenlänge.
-    Routen ohne Längenangabe stehen immer am Ende.
+    Sorts routes by distance.
+    Routes without a distance value are always placed at the end.
     """
 
-    bekannte = [
-        route for route in routen
-        if route.laenge is not None
+    known_routes = [
+        route for route in routes
+        if route.distance is not None
     ]
 
-    unbekannte = [
-        route for route in routen
-        if route.laenge is None
+    unknown_routes = [
+        route for route in routes
+        if route.distance is None
     ]
 
-    bekannte.sort(
-        key=lambda route: route.laenge,
-        reverse=absteigend
+    known_routes.sort(
+        key=lambda route: route.distance,
+        reverse=descending
     )
 
-    return bekannte + unbekannte
+    return known_routes + unknown_routes
 
 
-def sortiere_nach_dauer(routen, absteigend=False):
+def sort_by_duration(routes, descending=False):
     """
-    Sortiert nach Dauer.
-    Routen ohne Dauerangabe stehen immer am Ende.
+    Sorts routes by duration.
+    Routes without a duration value are always placed at the end.
     """
 
-    bekannte = [
-        route for route in routen
-        if route.dauer is not None
+    known_routes = [
+        route for route in routes
+        if route.duration is not None
     ]
 
-    unbekannte = [
-        route for route in routen
-        if route.dauer is None
+    unknown_routes = [
+        route for route in routes
+        if route.duration is None
     ]
 
-    bekannte.sort(
-        key=lambda route: route.dauer,
-        reverse=absteigend
+    known_routes.sort(
+        key=lambda route: route.duration,
+        reverse=descending
     )
 
-    return bekannte + unbekannte
+    return known_routes + unknown_routes
 
 
 # --------------------------------------------------
-# Einfache Filterfunktionen
+# Basic filtering functions
 # --------------------------------------------------
 
-def filter_nach_schwierigkeit(routen, schwierigkeit):
+def filter_by_difficulty(routes, difficulty):
     """
-    Filtert Routen nach einem bestimmten SAC-Schwierigkeitsgrad.
+    Filters routes by a specific SAC difficulty level.
     """
 
     return [
-        route for route in routen
-        if route.schwierigkeit == schwierigkeit
+        route for route in routes
+        if route.difficulty == difficulty
     ]
 
 
-def filter_nach_max_laenge(routen, max_laenge):
+def filter_by_max_distance(routes, max_distance):
     """
-    Filtert Routen nach einer maximalen Streckenlänge.
+    Filters routes by a maximum distance.
     """
 
     return [
-        route for route in routen
-        if route.laenge is not None
-        and route.laenge <= max_laenge
+        route for route in routes
+        if route.distance is not None
+        and route.distance <= max_distance
     ]
 
 
-def filter_nach_max_dauer(routen, max_dauer):
+def filter_by_max_duration(routes, max_duration):
     """
-    Filtert Routen nach einer maximalen Dauer.
+    Filters routes by a maximum duration.
     """
 
     return [
-        route for route in routen
-        if route.dauer is not None
-        and route.dauer <= max_dauer
+        route for route in routes
+        if route.duration is not None
+        and route.duration <= max_duration
     ]
 
 
 # --------------------------------------------------
-# Kombinierter Filter für Länge, Dauer und Schwierigkeit
+# Combined filter for distance, duration and difficulty
 # --------------------------------------------------
 
-def filter_nach_bereich(
-    routen,
-    min_laenge,
-    max_laenge,
-    min_dauer,
-    max_dauer,
-    min_schwierigkeit,
-    max_schwierigkeit
+def filter_by_range(
+    routes,
+    min_distance,
+    max_distance,
+    min_duration,
+    max_duration,
+    min_difficulty,
+    max_difficulty
 ):
     """
-    Filtert Wanderrouten anhand von Länge, Dauer
-    und SAC-Schwierigkeitsgrad.
+    Filters hiking routes by distance, duration
+    and SAC difficulty level.
 
-    Routen ohne gültige Angaben werden übersprungen.
+    Routes with missing or invalid values are skipped.
     """
 
-    gefilterte_routen = []
+    filtered_routes = []
 
-    for route in routen:
+    for route in routes:
 
-        # Länge und Dauer müssen bekannt sein.
-        if route.laenge is None or route.dauer is None:
+        # Distance and duration must be available.
+        if route.distance is None or route.duration is None:
             continue
 
-        # SAC-Schwierigkeit in eine Zahl umwandeln.
+        # Convert SAC difficulty into a number.
         try:
-            schwierigkeit = int(
-                route.schwierigkeit.upper().replace("T", "")
+            difficulty = int(
+                route.difficulty.upper().replace("T", "")
             )
         except (ValueError, AttributeError):
             continue
 
-        # Prüfen, ob alle Filterbereiche erfüllt sind.
+        # Check whether all filter conditions are satisfied.
         if (
-            min_laenge <= route.laenge <= max_laenge
-            and min_dauer <= route.dauer <= max_dauer
-            and min_schwierigkeit <= schwierigkeit <= max_schwierigkeit
+            min_distance <= route.distance <= max_distance
+            and min_duration <= route.duration <= max_duration
+            and min_difficulty <= difficulty <= max_difficulty
         ):
-            gefilterte_routen.append(route)
+            filtered_routes.append(route)
 
-    return gefilterte_routen
+    return filtered_routes
 
 
 # --------------------------------------------------
-# Berechnung geografischer Entfernungen
+# Geographic distance calculation
 # --------------------------------------------------
 
-def berechne_entfernung(koordinate1, koordinate2):
+def calculate_distance(coordinate1, coordinate2):
     """
-    Berechnet die Entfernung zwischen zwei geografischen
-    Koordinaten mithilfe der Haversine-Formel.
+    Calculates the distance between two geographic
+    coordinates using the Haversine formula.
 
-    Beide Koordinaten müssen im Format
-    [Breitengrad, Längengrad] angegeben werden.
+    Both coordinates must be provided in the format
+    [latitude, longitude].
 
     Returns:
-        float: Entfernung in Kilometern.
+        float: Distance in kilometers.
     """
 
-    erdradius = 6371.0
+    earth_radius = 6371.0
 
-    lat1, lon1 = map(math.radians, koordinate1)
-    lat2, lon2 = map(math.radians, koordinate2)
+    lat1, lon1 = map(math.radians, coordinate1)
+    lat2, lon2 = map(math.radians, coordinate2)
 
     delta_lat = lat2 - lat1
     delta_lon = lon2 - lon1
@@ -267,76 +262,76 @@ def berechne_entfernung(koordinate1, koordinate2):
         math.sqrt(1 - a)
     )
 
-    return erdradius * c
+    return earth_radius * c
 
 
 # --------------------------------------------------
-# Filterung nach Start- und Endpunkt
+# Filtering by starting and ending points
 # --------------------------------------------------
 
-def filter_nach_start_und_ende(
-    routen,
-    start_koordinaten=None,
-    end_koordinaten=None,
+def filter_by_start_and_end(
+    routes,
+    start_coordinates=None,
+    end_coordinates=None,
     start_radius=None,
     end_radius=None
 ):
     """
-    Filtert Wanderrouten anhand ihrer geografischen
-    Start- und Endpunkte.
+    Filters hiking routes based on their geographic
+    starting and ending points.
 
-    Eine Route bleibt erhalten, wenn:
+    A route is kept if:
 
-    - ihr Startpunkt innerhalb des Startradius liegt,
-    - ihr Endpunkt innerhalb des Endradius liegt.
+    - Its starting point is within the starting radius.
+    - Its ending point is within the ending radius.
 
-    Nicht angegebene Orte werden ignoriert.
+    Locations that are not specified are ignored.
 
-    Die Koordinaten müssen im Format
-    [Breitengrad, Längengrad] vorliegen.
+    Coordinates must be provided in the format
+    [latitude, longitude].
     """
 
-    gefilterte_routen = []
+    filtered_routes = []
 
-    for route in routen:
+    for route in routes:
 
-        # Routen ohne Koordinaten überspringen.
-        if not route.koordinaten:
+        # Skip routes without coordinates.
+        if not route.coordinates:
             continue
 
         # ------------------------------------------
-        # Startpunkt prüfen
+        # Check starting point
         # ------------------------------------------
 
-        if start_koordinaten is not None:
+        if start_coordinates is not None:
 
-            routen_start = route.koordinaten[0]
+            route_start = route.coordinates[0]
 
-            entfernung_start = berechne_entfernung(
-                start_koordinaten,
-                routen_start
+            start_distance = calculate_distance(
+                start_coordinates,
+                route_start
             )
 
-            if entfernung_start > start_radius:
+            if start_distance > start_radius:
                 continue
 
         # ------------------------------------------
-        # Endpunkt prüfen
+        # Check ending point
         # ------------------------------------------
 
-        if end_koordinaten is not None:
+        if end_coordinates is not None:
 
-            routen_ende = route.koordinaten[-1]
+            route_end = route.coordinates[-1]
 
-            entfernung_ende = berechne_entfernung(
-                end_koordinaten,
-                routen_ende
+            end_distance = calculate_distance(
+                end_coordinates,
+                route_end
             )
 
-            if entfernung_ende > end_radius:
+            if end_distance > end_radius:
                 continue
 
-        # Route erfüllt alle angegebenen Bedingungen.
-        gefilterte_routen.append(route)
+        # The route satisfies all specified conditions.
+        filtered_routes.append(route)
 
-    return gefilterte_routen
+    return filtered_routes

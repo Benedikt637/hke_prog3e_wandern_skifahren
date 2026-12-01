@@ -1,184 +1,182 @@
-
+# Libraries
 import json
 from pathlib import Path
 from dataclasses import dataclass, field
 from typing import Optional, Union
 
-
-# Die Datenklasse speichert alle Eigenschaften einer einzelnen Wanderroute.
-# Durch @dataclass werden unter anderem der Konstruktor (__init__)
-# und weitere Standardmethoden automatisch erstellt.
+# This data class stores all properties of a single hiking route.
+# The @dataclass decorator automatically generates the constructor
+# (__init__) and other standard methods.
 @dataclass
-class Wanderdaten:
+class HikingData:
 
-    # Eindeutige ID der Wanderroute aus der JSON-Datei
+    # Unique ID of the hiking route from the JSON file
     id: int
 
-    # Name und Region der Wanderroute
+    # Name and region of the hiking route
     name: str
     region: str
 
-    # SAC-Schwierigkeitsgrad, z. B. T1 oder T2
-    schwierigkeit: str
+    # SAC difficulty level, e.g. T1 or T2
+    difficulty: str
 
-    # Dauer und Länge werden als float gespeichert.
-    # Optional erlaubt zusätzlich den Wert None, falls eine Angabe fehlt.
-    dauer: Optional[float]
-    laenge: Optional[float]
+    # Duration and distance are stored as floats.
+    # Optional also allows None if a value is missing.
+    duration: Optional[float]
+    distance: Optional[float]
 
-    # Startkoordinaten im Format [Breitengrad, Längengrad]
-    # default_factory=list erstellt für jede Route eine eigene leere Liste.
-    start_koordinaten: list[float] = field(default_factory=list)
+    # Starting coordinates in the format [latitude, longitude]
+    # default_factory=list creates a separate empty list for each route.
+    start_coordinates: list[float] = field(default_factory=list)
 
-    # Gesamter Koordinatenverlauf der Route
-    # Format: [[Breitengrad, Längengrad], ...]
-    koordinaten: list[list[float]] = field(default_factory=list)
+    # Complete coordinate path of the route
+    # Format: [[latitude, longitude], ...]
+    coordinates: list[list[float]] = field(default_factory=list)
 
-    # Methode zur Ermittlung der Anzahl vorhandener Koordinatenpunkte
+    # Returns the number of available coordinate points
     def n_samples(self) -> int:
-        """Gibt die Anzahl der Koordinatenpunkte einer Route zurück."""
-        return len(self.koordinaten)
+        """Returns the number of coordinate points of a route."""
+        return len(self.coordinates)
 
 
-# Diese Klasse ist für das Einlesen der JSON-Datei zuständig.
-# Sie wandelt die JSON-Daten in Wanderdaten-Objekte um.
+# This class is responsible for reading the JSON file.
+# It converts the JSON data into HikingData objects.
 class JsonDataReader:
 
-    # Legt das unterstützte Dateiformat fest.
+    # Defines the supported file format.
     file_format = ".json"
 
-    # Hilfsmethode zur Umwandlung eines Wertes in float.
-    # Wenn ein Wert fehlt oder ungültig ist, wird None zurückgegeben.
+    # Helper method to convert a value to float.
+    # If a value is missing or invalid, None is returned.
     @staticmethod
     def convert_float(value) -> Optional[float]:
 
-        # Prüft, ob überhaupt ein Wert vorhanden ist.
+        # Check whether a value is available.
         if value is None or value == "":
             return None
 
-        # Versucht, den Wert in eine Fließkommazahl umzuwandeln.
+        # Try to convert the value to a floating-point number.
         try:
             return float(value)
 
-        # Falls die Umwandlung nicht möglich ist, wird None zurückgegeben.
+        # Return None if the conversion is not possible.
         except (ValueError, TypeError):
             return None
 
-    # Liest die JSON-Datei und gibt eine Liste von Wanderdaten-Objekten zurück.
-    def read(self, file: Union[str, Path]) -> list[Wanderdaten]:
+    # Reads the JSON file and returns a list of HikingData objects.
+    def read(self, file: Union[str, Path]) -> list[HikingData]:
 
-        # Öffnet die Datei mit UTF-8-Kodierung und lädt die JSON-Daten.
+        # Open the file using UTF-8 encoding and load the JSON data.
         with open(file, "r", encoding="utf-8") as f:
-            inhalt = json.load(f)
+            content = json.load(f)
 
-        # Prüft, ob es sich um eine GeoJSON-FeatureCollection handelt.
-        if isinstance(inhalt, dict) and "features" in inhalt:
-            items = inhalt["features"]
+        # Check whether the file contains a GeoJSON FeatureCollection.
+        if isinstance(content, dict) and "features" in content:
+            items = content["features"]
 
-        # Unterstützt zusätzlich eine direkt übergebene Liste von Routen.
-        elif isinstance(inhalt, list):
-            items = inhalt
+        # Also support a directly provided list of routes.
+        elif isinstance(content, list):
+            items = content
 
-        # Andere JSON-Strukturen werden nicht unterstützt.
+        # Other JSON structures are not supported.
         else:
-            raise ValueError("Ungültige JSON-Struktur.")
+            raise ValueError("Invalid JSON structure.")
 
-        # Hier werden die fertigen Wanderdaten-Objekte gesammelt.
-        routen = []
+        # Store the converted HikingData objects.
+        routes = []
 
-        # Jede Route innerhalb der JSON-Datei wird einzeln verarbeitet.
+        # Process each route in the JSON file individually.
         for item in items:
 
-            # Die Eigenschaften einer Route befinden sich bei GeoJSON
-            # innerhalb des Schlüssels "properties".
+            # For GeoJSON, route properties are stored
+            # inside the "properties" key.
             props = item.get("properties", item)
 
-            # Die Geometrie enthält den Koordinatenverlauf der Route.
+            # The geometry contains the route's coordinate path.
             geometry = item.get("geometry") or {}
             raw_coords = geometry.get("coordinates", [])
 
-            # GeoJSON speichert Koordinaten als [Längengrad, Breitengrad].
-            # Folium benötigt hingegen [Breitengrad, Längengrad].
-            # Deshalb werden die Werte hier vertauscht.
+            # GeoJSON stores coordinates as [longitude, latitude].
+            # Folium requires [latitude, longitude].
+            # Therefore, the values are swapped here.
             folium_coords = [
                 [float(lat), float(lon)]
                 for lon, lat in raw_coords
             ]
 
-            # Die erste Koordinate wird als Startpunkt der Route verwendet.
-            # Falls keine Koordinaten vorhanden sind, bleibt die Liste leer.
+            # Use the first coordinate as the route's starting point.
+            # If no coordinates are available, keep the list empty.
             start_coord = (
                 folium_coords[0]
                 if folium_coords else []
             )
 
-            # Aus den JSON-Eigenschaften wird ein Wanderdaten-Objekt erstellt.
-            route = Wanderdaten(
+            # Create a HikingData object from the JSON properties.
+            route = HikingData(
 
-                # ID der Route aus den Eigenschaften übernehmen.
+                # Retrieve the route ID from the properties.
                 id=props.get("id", 0),
 
-                # Name der Route auslesen.
-                # Falls kein Name vorhanden ist, wird ein Standardwert verwendet.
-                name=props.get("name", "Unbekannte Route"),
+                # Retrieve the route name.
+                # Use a default value if no name is available.
+                name=props.get("name", "Unknown route"),
 
-                # Region der Route auslesen.
-                region=props.get("region", "Unbekannt"),
+                # Retrieve the route region.
+                region=props.get("region", "Unknown"),
 
-                # SAC-Schwierigkeitsgrad auslesen.
-                schwierigkeit=props.get("sac_skala", "Unbekannt"),
+                # Retrieve the SAC difficulty level.
+                difficulty=props.get("sac_skala", "Unknown"),
 
-                # Dauer in Stunden aus dem JSON-Attribut übernehmen.
-                # Der Schlüssel lautet in deiner Datei "dauer_stunden".
-                dauer=self.convert_float(
+                # Retrieve the duration in hours from the JSON attribute.
+                # The key in your file is "dauer_stunden".
+                duration=self.convert_float(
                     props.get("dauer_stunden")
                 ),
 
-                # Streckenlänge in Kilometern auslesen.
-                laenge=self.convert_float(
+                # Retrieve the route distance in kilometers.
+                distance=self.convert_float(
                     props.get("distanz_km")
                 ),
 
-                # Startpunkt und gesamten Koordinatenverlauf übernehmen.
-                start_koordinaten=start_coord,
-                koordinaten=folium_coords
+                # Store the starting point and the complete coordinate path.
+                start_coordinates=start_coord,
+                coordinates=folium_coords
             )
 
-            # Das fertige Routenobjekt wird der Routenliste hinzugefügt.
-            routen.append(route)
+            # Add the completed route object to the route list.
+            routes.append(route)
 
-        # Gibt alle eingelesenen Wanderrouten an die aufrufende Stelle zurück.
-        return routen
+        # Return all loaded hiking routes to the caller.
+        return routes
 
 
+# This class manages the loaded hiking data.
+# It provides access to the data and allows an instance
+# to be created directly from a JSON file.
+class DataAnalysis:
 
-# Diese Klasse verwaltet die eingelesenen Wanderdaten.
-# Sie stellt die Daten bereit und ermöglicht das Erstellen einer Instanz
-# direkt aus einer JSON-Datei.
-class Datenauswertung:
-
-    # Dictionary mit den verfügbaren Readern.
-    # Anhand der Dateiendung wird der passende Reader ausgewählt.
+    # Dictionary containing the available readers.
+    # The appropriate reader is selected based on the file extension.
     readers = {
         ".json": JsonDataReader()
     }
 
-    # Konstruktor: Übernimmt die eingelesenen Wanderdaten.
-    def __init__(self, data: Union[Wanderdaten, list[Wanderdaten]]):
+    # Constructor: receives the loaded hiking data.
+    def __init__(self, data: Union[HikingData, list[HikingData]]):
 
-        # Übergibt die Daten an den Setter, der ihre Gültigkeit überprüft.
+        # Pass the data to the setter, which validates it.
         self.data = data
 
-    # Property ermöglicht den lesenden Zugriff auf die Daten.
+    # Property allows read access to the data.
     @property
-    def data(self) -> list[Wanderdaten]:
+    def data(self) -> list[HikingData]:
         return self._data
 
-    # Setter überprüft die übergebenen Daten und speichert sie intern.
+    # Setter validates the provided data and stores it internally.
     @data.setter
     def data(self, value):
 
-        # Eine einzelne Route wird in eine Liste umgewandelt.
+        # Convert a tuple into a list.
         if isinstance(value, tuple):
             items = list(value)
 
@@ -188,54 +186,54 @@ class Datenauswertung:
         else:
             items = [value]
 
-        # Es muss mindestens eine Route vorhanden sein.
+        # At least one route must be available.
         if not items:
             raise ValueError(
-                "Es muss mindestens eine Route vorhanden sein."
+                "At least one route must be available."
             )
 
-        # Überprüft, ob alle Elemente tatsächlich Wanderdaten-Objekte sind.
+        # Check whether all elements are HikingData objects.
         if not all(
-            isinstance(route, Wanderdaten)
+            isinstance(route, HikingData)
             for route in items
         ):
             raise TypeError(
-                "Alle Elemente müssen Wanderdaten sein."
+                "All elements must be HikingData objects."
             )
 
-        # Speichert die überprüften Daten im privaten Attribut.
+        # Store the validated data in the private attribute.
         self._data = items
 
-    # Klassenmethode zum Erstellen einer Datenauswertung aus einer Datei.
-    # cls steht für die Klasse Datenauswertung selbst.
+    # Class method to create a DataAnalysis instance from a file.
+    # cls refers to the DataAnalysis class itself.
     @classmethod
     def from_file(cls, file):
 
-        # Wandelt den übergebenen Dateipfad in ein Path-Objekt um.
+        # Convert the provided file path into a Path object.
         file = Path(file)
 
-        # Überprüft, ob die angegebene Datei existiert.
+        # Check whether the specified file exists.
         if not file.exists():
             raise FileNotFoundError(
-                f"Datei nicht gefunden: {file}"
+                f"File not found: {file}"
             )
 
-        # Ermittelt die Dateiendung, z. B. .json.
+        # Determine the file extension, e.g. .json.
         suffix = file.suffix.lower()
 
-        # Prüft, ob ein passender Reader registriert ist.
+        # Check whether a suitable reader is registered.
         if suffix not in cls.readers:
             raise ValueError(
-                f"Kein Reader für {suffix} registriert."
+                f"No reader registered for {suffix}."
             )
 
-        # Wählt den passenden Reader anhand der Dateiendung aus.
+        # Select the appropriate reader based on the file extension.
         reader = cls.readers[suffix]
 
-        # Der Reader liest die Datei ein und erstellt Wanderdaten-Objekte.
-        # Anschließend wird eine neue Datenauswertung erstellt.
+        # The reader loads the file and creates HikingData objects.
+        # A new DataAnalysis instance is then created.
         return cls(reader.read(file))
 
-    # Gibt eine kurze Statusmeldung mit der Anzahl geladener Routen zurück.
+    # Returns a short status message with the number of loaded routes.
     def status(self):
-        return f"{len(self.data)} Routen geladen"
+        return f"{len(self.data)} routes loaded"
