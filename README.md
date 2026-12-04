@@ -2,6 +2,14 @@
 
 Sprintziele:
 
+Sprint 1:
+
+  Jede Person arbeitet sicher im Repository, Datenquellen sind identifiziert und erste Daten lassen sich anzeigen.
+    To-Do(bis 22.10.26):
+      ->Simon/Tobi: Grund-Benutzeroberfläche mithilfe von Streamlit und Folio erstellen und sich mit diesen bekanntmachen.
+      ->Luis: Datenbank mit Wanderrouten die ins Projekt eingebunden werden kann herraussuchen
+      ->Bene: Für alle Aufgaben Backlogs erstellen und Informationen zu den Tasks einbinden
+      ->Alle: Alle Backlogs mit Priorität abschließen
 Bedeutung der Prioritäten:
   P0: muss diesen Sprint erledigt werden
   P1: kann auch noch in nächsten Sprint erledigt werden aber im Optimalfall in diesem Sprint
@@ -15,6 +23,7 @@ Sprint 1:Jede Person arbeitet sicher im Repository, Datenquellen sind identifizi
     ->Alle: Alle Backlogs mit Priorität abschließen
 
 Sprint 2:
+
   To-Do(bis 12.11.26):
     ->Simon/Tobi/Luis: 
       -Integration der Datenbank in die Map
@@ -27,6 +36,7 @@ Sprint 2:
         -> Bitte jeder eins von den Backlogs auswählen welches ihm gefällt und darunter kommentieren "Ich mach das"
 
 Sprint 3:
+
   To-Do(bis 26.11.26):
     ->Simon:
       -Erstellen einer Suchfunktion die im Radius um eine einstellbare Koordinate sucht
@@ -70,11 +80,12 @@ Epics:
 
 -Optimieren der Benutzeroberfläche
 -Integration von Funktionen 
--Einbinden von verschiedenen Daten(z.B.: Schwierigkeit, Strecke, mögliche Rastgelegenheiten, Dauer, etc.
+-Einbinden von verschiedenen Daten (z.B.: Schwierigkeit, Strecke, mögliche Rastgelegenheiten, Dauer, etc.
 -Saubere Protokollierung von Änderungen 
 
 
 Anleitung:
-Notwendige libraries mit "py -m pip install -r requirements.txt" installieren (im Projekt Ordner)
-App starten mit "py -m streamlit run app.py" (im Projekt Ordner)
-Hinweise zum Projekt erhalten mit "py application.py" (im Main Ordner)
+
+Notwendige libraries mit "py -m pip install -r requirements.txt" installieren (im Projekt Ordner ausführen)
+App starten mit "py -m streamlit run app.py" (im Projekt Ordner ausführen)
+Hinweise zum Projekt erhalten mit "py application.py" (im main Ordner ausführen)

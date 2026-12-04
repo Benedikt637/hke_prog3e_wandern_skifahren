@@ -1,7 +1,8 @@
+'to install: pip install -r requirements.txt'
+
 streamlit
 folium
-streamlit-folium
 pandas
 streamlit-aggrid
-geojson
+streamlit-folium
 geopy

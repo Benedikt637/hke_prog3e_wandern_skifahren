@@ -1,305 +1,266 @@
+"""Streamlit presentation layer for the hiking route finder."""
 
-# --------------------------------------------------
-# Importieren der benötigten Bibliotheken
-# --------------------------------------------------
-
-import streamlit as st
+import math
 import folium as fm
 import pandas as pd
-import math
-
+import streamlit as st
 from st_aggrid import AgGrid, GridOptionsBuilder, JsCode
 from streamlit_folium import st_folium
-from pathlib import Path
 
-# Eigene Module importieren
 import main.data as data
 import main.functions as functions
 
 
-# --------------------------------------------------
-# Datenquelle festlegen
-# --------------------------------------------------
-
-JSON_DATEI = (
-    Path(__file__).resolve().parent
-    / "main"
-    / "datasources"
-    / "Wanderwege.json"
-)
-
-
-# --------------------------------------------------
-# Hauptklasse der Anwendung
-# --------------------------------------------------
-
-class WanderApp:
+class Application:
+    """Coordinate the Streamlit interface and user interactions."""
 
     def __init__(self):
-        """Initialisiert die Datenverwaltung."""
-        self.auswertung = None
+        """Initialize the application."""
+        self.data_analysis = None
 
-    def lade_daten(self):
-        """Lädt die Wanderrouten aus der JSON-Datei."""
-
-        self.auswertung = data.Datenauswertung.from_file(
-            JSON_DATEI
+    def load_data(self):
+        """Load hiking routes from the JSON data source."""
+        self.data_analysis = data.DataAnalysis.from_file(
+            data.DEFAULT_DATA_PATH
         )
 
-    def zeige_filter(self):
-        """Zeigt die Schieberegler für die Routensuche."""
-
+    def show_filters(self):
+        """Display the route filter controls."""
         st.subheader("Wanderrouten filtern")
 
-        routen = self.auswertung.data
+        routes = self.data_analysis.data
 
-        laengen = [
-            route.laenge for route in routen
-            if route.laenge is not None
+        distances = [
+            route.distance
+            for route in routes
+            if route.distance is not None
         ]
 
-        dauern = [
-            route.dauer for route in routen
-            if route.dauer is not None
+        durations = [
+            route.duration
+            for route in routes
+            if route.duration is not None
         ]
 
-        if not laengen or not dauern:
+        if not distances or not durations:
             st.warning("Es fehlen Längen- oder Zeitangaben.")
             return None
 
-        # Maximale Werte auf halbe Schritte aufrunden.
-        max_laenge = math.ceil(max(laengen) * 2) / 2
-        max_dauer = math.ceil(max(dauern) * 2) / 2
+        max_distance = math.ceil(max(distances) * 2) / 2
+        max_duration = math.ceil(max(durations) * 2) / 2
 
-        # Länge auswählen.
         st.markdown("**Weglänge (km)**")
 
-        laengen_bereich = st.slider(
+        distance_range = st.slider(
             "Gewünschte Länge",
             min_value=0.0,
-            max_value=float(max_laenge),
-            value=(0.0, float(max_laenge)),
+            max_value=float(max_distance),
+            value=(0.0, float(max_distance)),
             step=0.5,
             label_visibility="collapsed",
-            key="laengen_bereich"
+            key="distance_range",
         )
 
-        # Dauer auswählen.
         st.markdown("**Dauer (Stunden)**")
 
-        dauer_bereich = st.slider(
+        duration_range = st.slider(
             "Gewünschte Dauer",
             min_value=0.0,
-            max_value=float(max_dauer),
-            value=(0.0, float(max_dauer)),
+            max_value=float(max_duration),
+            value=(0.0, float(max_duration)),
             step=0.5,
             label_visibility="collapsed",
-            key="dauer_bereich"
+            key="duration_range",
         )
 
-        # Schwierigkeit auswählen.
         st.markdown("**Schwierigkeitsgrad (SAC)**")
 
-        schwierigkeit_bereich = st.slider(
+        difficulty_range = st.slider(
             "Gewünschter Schwierigkeitsgrad",
             min_value=1,
             max_value=6,
             value=(1, 6),
             step=1,
             label_visibility="collapsed",
-            key="schwierigkeit_bereich"
+            key="difficulty_range",
         )
 
         return (
-            laengen_bereich,
-            dauer_bereich,
-            schwierigkeit_bereich
+            distance_range,
+            duration_range,
+            difficulty_range,
         )
 
-    def sortiere_routen(self, routen):
-        """Sortiert die gefilterten Routen nach einem Attribut."""
-
-        sortier_attribut = st.selectbox(
+    def sort_routes(self, routes):
+        """Sort the filtered routes by a selected attribute."""
+        sort_attribute = st.selectbox(
             "Sortieren nach",
-            ["Name", "Schwierigkeit", "Länge", "Dauer"]
+            ["Name", "Schwierigkeit", "Länge", "Dauer"],
         )
 
-        sortierung = st.radio(
+        sort_order = st.radio(
             "Reihenfolge",
             ["Aufsteigend", "Absteigend"],
-            horizontal=True
+            horizontal=True,
         )
 
-        absteigend = sortierung == "Absteigend"
+        descending = sort_order == "Absteigend"
 
-        if sortier_attribut == "Name":
-            return functions.sortiere_nach_name(
-                routen, absteigend
+        if sort_attribute == "Name":
+            return functions.sort_by_name(routes, descending)
+
+        if sort_attribute == "Schwierigkeit":
+            return functions.sort_by_difficulty(
+                routes,
+                descending,
             )
 
-        elif sortier_attribut == "Schwierigkeit":
-            return functions.sortiere_nach_schwierigkeit(
-                routen, absteigend
+        if sort_attribute == "Länge":
+            return functions.sort_by_distance(
+                routes,
+                descending,
             )
 
-        elif sortier_attribut == "Länge":
-            return functions.sortiere_nach_laenge(
-                routen, absteigend
-            )
+        return functions.sort_by_duration(
+            routes,
+            descending,
+        )
 
-        else:
-            return functions.sortiere_nach_dauer(
-                routen, absteigend
-            )
-
-    def zeige_routentabelle(self, routen):
-        """
-        Zeigt die Wanderrouten in einer interaktiven Tabelle.
-
-        Durch einen Doppelklick auf eine Zeile wird die
-        entsprechende Route für die Kartenanzeige ausgewählt.
-        """
-
+    def show_route_table(self, routes):
+        """Display routes in an interactive table."""
         st.subheader("Gefundene Wanderrouten")
 
-        # Routendaten für die Tabelle vorbereiten.
-        routen_tabelle = []
+        routes_table = []
 
-        for route in routen:
-            routen_tabelle.append({
-                "ID": route.id,
-                "Name": route.name,
-                "Region": route.region,
-                "Schwierigkeit": route.schwierigkeit,
-                "Länge (km)": route.laenge,
-                "Dauer (Stunden)": route.dauer
-            })
+        for route in routes:
+            routes_table.append(
+                {
+                    "ID": route.id,
+                    "Name": route.name,
+                    "Region": route.region,
+                    "Schwierigkeit": route.difficulty,
+                    "Länge (km)": route.distance,
+                    "Dauer (Stunden)": route.duration,
+                }
+            )
 
-        df = pd.DataFrame(routen_tabelle)
+        dataframe = pd.DataFrame(routes_table)
 
-        # Einstellungen der interaktiven Tabelle.
-        grid_builder = GridOptionsBuilder.from_dataframe(df)
+        grid_builder = GridOptionsBuilder.from_dataframe(
+            dataframe
+        )
 
         grid_builder.configure_selection(
             selection_mode="multiple",
-            use_checkbox=False
+            use_checkbox=False,
         )
 
-        # Doppelklick wählt eine Tabellenzeile aus.
-        doppelklick_handler = JsCode("""
+        double_click_handler = JsCode(
+            """
             function(params) {
                 params.node.setSelected(true, false);
             }
-        """)
+            """
+        )
 
         grid_builder.configure_grid_options(
-            onRowDoubleClicked=doppelklick_handler
+            onRowDoubleClicked=double_click_handler
         )
 
         grid_options = grid_builder.build()
 
-        # Tabelle anzeigen.
-        tabellen_ergebnis = AgGrid(
-            df,
+        table_result = AgGrid(
+            dataframe,
             gridOptions=grid_options,
             height=400,
             theme="streamlit",
             allow_unsafe_jscode=True,
             update_on=["selectionChanged"],
-            key="wanderrouten_tabelle"
+            key="hiking_routes_table",
         )
 
-        # Ausgewählte Zeilen auslesen.
-        ausgewaehlte_zeilen = tabellen_ergebnis.get(
-            "selected_rows"
-        )
+        selected_rows = table_result.get("selected_rows")
 
-        if ausgewaehlte_zeilen is None:
+        if selected_rows is None:
             return []
 
-        # DataFrame in Dictionaries umwandeln.
-        if isinstance(ausgewaehlte_zeilen, pd.DataFrame):
-            ausgewaehlte_zeilen = ausgewaehlte_zeilen.to_dict(
-                "records"
-            )
+        if isinstance(selected_rows, pd.DataFrame):
+            selected_rows = selected_rows.to_dict("records")
 
-        if len(ausgewaehlte_zeilen) == 0:
+        if not selected_rows:
             return []
 
-        # IDs der ausgewählten Routen ermitteln.
-        ausgewaehlte_ids = []
+        selected_ids = []
 
-        for zeile in ausgewaehlte_zeilen:
-            if isinstance(zeile, dict) and "ID" in zeile:
-                ausgewaehlte_ids.append(int(zeile["ID"]))
+        for row in selected_rows:
+            if isinstance(row, dict) and "ID" in row:
+                selected_ids.append(int(row["ID"]))
 
-        # Originale Wanderrouten zurückgeben.
         return [
-            route for route in routen
-            if route.id in ausgewaehlte_ids
+            route
+            for route in routes
+            if route.id in selected_ids
         ]
 
-    def zeige_routen_auf_karte(self, routen):
-        """Zeigt die ausgewählten Routen auf einer Folium-Karte."""
-
-        karte = fm.Map(
+    def show_routes_on_map(self, routes):
+        """Display selected hiking routes on a Folium map."""
+        map_object = fm.Map(
             location=[47.714849, 10.312662],
             zoom_start=11,
-            control_scale=True
+            control_scale=True,
         )
 
-        farben = [
-            "blue", "red", "green",
-            "purple", "orange", "darkred"
+        colors = [
+            "blue",
+            "red",
+            "green",
+            "purple",
+            "orange",
+            "darkred",
         ]
 
-        for index, route in enumerate(routen):
-
-            if not route.koordinaten:
+        for index, route in enumerate(routes):
+            if not route.coordinates:
                 continue
 
             fm.PolyLine(
-                locations=route.koordinaten,
-                color=farben[index % len(farben)],
+                locations=route.coordinates,
+                color=colors[index % len(colors)],
                 weight=5,
                 opacity=0.8,
-                tooltip=route.name
-            ).add_to(karte)
+                tooltip=route.name,
+            ).add_to(map_object)
 
             fm.Marker(
-                location=route.koordinaten[0],
-                tooltip=f"Start: {route.name}"
-            ).add_to(karte)
+                location=route.coordinates[0],
+                tooltip=f"Start: {route.name}",
+            ).add_to(map_object)
 
             fm.Marker(
-                location=route.koordinaten[-1],
-                tooltip=f"Ende: {route.name}"
-            ).add_to(karte)
+                location=route.coordinates[-1],
+                tooltip=f"Ende: {route.name}",
+            ).add_to(map_object)
 
         st_folium(
-            karte,
+            map_object,
             width=None,
             height=650,
-            use_container_width=True
+            use_container_width=True,
         )
 
-    def zeige_ortsfilter(self):
-        """
-        Zeigt Eingabefelder für Start- und Endort sowie
-        die dazugehörigen Suchradien an.
-        """
-
+    def show_location_filters(self):
+        """Display start and end location filter controls."""
         st.subheader("Start- und Endpunkt eingrenzen")
 
-        spalte_start, spalte_ende = st.columns(2)
+        start_column, end_column = st.columns(2)
 
-        with spalte_start:
+        with start_column:
             st.markdown("**Startpunkt**")
 
-            startort = st.text_input(
+            start_place = st.text_input(
                 "Startort eingeben",
                 placeholder="z. B. Kempten",
-                key="startort"
+                key="start_place",
             )
 
             start_radius = st.slider(
@@ -307,16 +268,16 @@ class WanderApp:
                 min_value=1,
                 max_value=50,
                 value=10,
-                key="start_radius"
+                key="start_radius",
             )
 
-        with spalte_ende:
+        with end_column:
             st.markdown("**Endpunkt**")
 
-            endort = st.text_input(
+            end_place = st.text_input(
                 "Endort eingeben",
                 placeholder="z. B. Oberstdorf",
-                key="endort"
+                key="end_place",
             )
 
             end_radius = st.slider(
@@ -324,172 +285,153 @@ class WanderApp:
                 min_value=1,
                 max_value=50,
                 value=10,
-                key="end_radius"
+                key="end_radius",
             )
 
-        return startort, start_radius, endort, end_radius
+        return (
+            start_place,
+            start_radius,
+            end_place,
+            end_radius,
+        )
 
     def run(self):
-        """Steuert den gesamten Ablauf der Anwendung."""
-
+        """Run the complete application workflow."""
         st.set_page_config(
             page_title="Wander Routen Finder",
-            layout="wide"
+            layout="wide",
         )
 
         st.title("Wander Routen Finder")
 
-        # Daten laden.
         try:
-            self.lade_daten()
-
-        except (FileNotFoundError, ValueError, TypeError) as error:
+            self.load_data()
+        except (
+            FileNotFoundError,
+            ValueError,
+            TypeError,
+        ) as error:
             st.error(f"Fehler beim Laden der Daten: {error}")
             return
 
-        # Filterbereich anzeigen.
-        filterwerte = self.zeige_filter()
+        filter_values = self.show_filters()
 
-        if filterwerte is None:
+        if filter_values is None:
             return
 
         (
-            laengen_bereich,
-            dauer_bereich,
-            schwierigkeit_bereich
-        ) = filterwerte
+            distance_range,
+            duration_range,
+            difficulty_range,
+        ) = filter_values
 
-        # Start- und Endpunktfilter anzeigen.
         (
-            startort,
+            start_place,
             start_radius,
-            endort,
-            end_radius
-        ) = self.zeige_ortsfilter()
+            end_place,
+            end_radius,
+        ) = self.show_location_filters()
 
-        # Suche wird nur einmal ausgeführt.
         if st.button(
             "Wanderrouten suchen",
             type="primary",
-            key="wanderrouten_suchen"
+            key="search_hiking_routes",
         ):
-
-            # Zuerst die bisherigen Filter anwenden.
-            gefilterte_routen = functions.filter_nach_bereich(
-                self.auswertung.data,
-                laengen_bereich[0],
-                laengen_bereich[1],
-                dauer_bereich[0],
-                dauer_bereich[1],
-                schwierigkeit_bereich[0],
-                schwierigkeit_bereich[1]
+            filtered_routes = functions.filter_by_range(
+                self.data_analysis.data,
+                distance_range[0],
+                distance_range[1],
+                duration_range[0],
+                duration_range[1],
+                difficulty_range[0],
+                difficulty_range[1],
             )
 
-            # Startort in Koordinaten umwandeln.
-            start_koordinaten = None
+            start_coordinates = None
 
-            if startort.strip():
-                start_koordinaten = functions.ermittle_koordinaten(
-                    startort
+            if start_place.strip():
+                start_coordinates = functions.get_coordinates(
+                    start_place
                 )
 
-                if start_koordinaten is None:
+                if start_coordinates is None:
                     st.error(
-                        f"Startort '{startort}' wurde nicht gefunden."
+                        f"Startort '{start_place}' wurde nicht gefunden."
                     )
                     return
 
-            # Endort in Koordinaten umwandeln.
-            end_koordinaten = None
+            end_coordinates = None
 
-            if endort.strip():
-                end_koordinaten = functions.ermittle_koordinaten(
-                    endort
+            if end_place.strip():
+                end_coordinates = functions.get_coordinates(
+                    end_place
                 )
 
-                if end_koordinaten is None:
+                if end_coordinates is None:
                     st.error(
-                        f"Endort '{endort}' wurde nicht gefunden."
+                        f"Endort '{end_place}' wurde nicht gefunden."
                     )
                     return
 
-            # Routen anhand der Start- und Endpunkte filtern.
-            gefilterte_routen = functions.filter_nach_start_und_ende(
-                gefilterte_routen,
-                start_koordinaten=start_koordinaten,
-                end_koordinaten=end_koordinaten,
+            filtered_routes = functions.filter_by_start_and_end(
+                filtered_routes,
+                start_coordinates=start_coordinates,
+                end_coordinates=end_coordinates,
                 start_radius=start_radius,
-                end_radius=end_radius
+                end_radius=end_radius,
             )
 
-            # Ergebnisse in der Sitzung speichern.
-            st.session_state["gefilterte_routen"] = gefilterte_routen
+            st.session_state["filtered_routes"] = filtered_routes
 
-        # Ergebnisse erst nach einer Suche anzeigen.
-        if "gefilterte_routen" not in st.session_state:
+        if "filtered_routes" not in st.session_state:
             st.info(
                 "Stelle deine Filter ein und starte die Suche."
             )
             return
 
-        gefilterte_routen = st.session_state["gefilterte_routen"]
+        filtered_routes = st.session_state["filtered_routes"]
 
         st.divider()
 
-        if not gefilterte_routen:
+        if not filtered_routes:
             st.warning("Keine passenden Wanderrouten gefunden.")
             return
 
         st.success(
-            f"{len(gefilterte_routen)} passende Wanderrouten gefunden."
+            f"{len(filtered_routes)} passende Wanderrouten gefunden."
         )
 
-        # Tabelle anzeigen und ausgewählte Routen zurückgeben.
-        ausgewaehlte_routen = self.zeige_routentabelle(
-            gefilterte_routen
+        selected_routes = self.show_route_table(
+            filtered_routes
         )
 
         st.divider()
 
-        # Anzeige der Routeninformationen und der Karte.
         column1, column2 = st.columns([1, 3])
 
-        # Linke Spalte: Informationen zu ausgewählten Routen.
         with column1:
-
             st.subheader("Ausgewählte Routen")
 
-            if ausgewaehlte_routen:
-
-                for route in ausgewaehlte_routen:
-
+            if selected_routes:
+                for route in selected_routes:
                     with st.expander(route.name):
-
                         st.write(f"**Region:** {route.region}")
                         st.write(
-                            f"**Schwierigkeit:** {route.schwierigkeit}"
+                            f"**Schwierigkeit:** {route.difficulty}"
                         )
-                        st.write(f"**Länge:** {route.laenge} km")
-                        st.write(f"**Dauer:** {route.dauer} Stunden")
-
+                        st.write(f"**Länge:** {route.distance} km")
+                        st.write(
+                            f"**Dauer:** {route.duration} Stunden"
+                        )
             else:
                 st.info(
                     "Wähle Routen aus, um sie auf der Karte anzuzeigen."
                 )
 
-        # Rechte Spalte: Karte.
         with column2:
+            self.show_routes_on_map(selected_routes)
 
-            self.zeige_routen_auf_karte(
-                ausgewaehlte_routen
-            )
-
-
-# --------------------------------------------------
-# Einstiegspunkt der Anwendung
-# --------------------------------------------------
 
 if __name__ == "__main__":
-
-    app = WanderApp()
+    app = Application()
     app.run()
