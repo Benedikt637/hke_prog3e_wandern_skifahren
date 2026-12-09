@@ -69,6 +69,13 @@ Definition of Done:
 -Der code funktioniert Fehlerfrei
 -Der Code wurde von einem weiteren Teammitglied reviewt
 
+Designziele:
+
+-Filter sind ausklappbar (zuerst nur Dauer und länge in km sichtbar die anderen Filter können mit einem Pfeil ausgeklappt werden
+-Die routen die die Kriterien erfüllen werden links angezeigt und bei diesen kann man mit linksklick ein Menü ausklappen wo noch mal alle Daten angezeigt werden
+-In dem Menü ist die Möglichkeit die jeweilige route auf der karte zu zentrieren
+-Unten an der Website Projektdaten mit Entwicklern und co.
+
 Ziel des Projekts:
 
 Das Ziel unseres Projekts ist es eine Website zu programmieren die es ermöglicht in einer interaktiven Map, Informationen über Wanderouten aufzurufen.
