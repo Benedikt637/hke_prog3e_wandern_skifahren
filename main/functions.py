@@ -1,3 +1,4 @@
+
 """Business logic for filtering, sorting, and geocoding hiking routes."""
 
 import math
@@ -13,7 +14,7 @@ from main.data import HikingRoute
 
 RouteT = TypeVar("RouteT", bound=HikingRoute)
 
-_geocoder = Nominatim(
+_geocoder: Nominatim = Nominatim(
     user_agent="hke_hiking_route_finder"
 )
 
@@ -194,7 +195,7 @@ def filter_by_range(
     max_difficulty: int,
 ) -> list[RouteT]:
     """Filter routes by distance, duration, and SAC difficulty."""
-    filtered_routes = []
+    filtered_routes: list[RouteT] = []
 
     for route in routes:
         difficulty = _difficulty_number(route)
@@ -224,7 +225,7 @@ def calculate_distance(
 
     Coordinates must be given as latitude-longitude pairs.
     """
-    earth_radius_km = 6371.0
+    earth_radius_km: float = 6371.0
 
     latitude1, longitude1 = map(
         math.radians,
@@ -266,15 +267,19 @@ def filter_by_start_and_end(
     start_radius: float | None = None,
     end_radius: float | None = None,
 ) -> list[RouteT]:
-    """Filter routes by their start and end points.
-
-    A missing location disables the corresponding location filter.
-    Radius values are measured in kilometers.
-    """
-    filtered_routes = []
+    """Filter routes by their start and end locations."""
+    filtered_routes: list[RouteT] = []
 
     for route in routes:
         if not route.coordinates:
+            # Routes without coordinates are only excluded
+            # when a location filter is active.
+            if (
+                start_coordinates is not None
+                or end_coordinates is not None
+            ):
+                continue
+            filtered_routes.append(route)
             continue
 
         if start_coordinates is not None:

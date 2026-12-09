@@ -1,6 +1,9 @@
+
 """Streamlit presentation layer for the hiking route finder."""
 
 import math
+from typing import Any
+
 import folium as fm
 import pandas as pd
 import streamlit as st
@@ -14,19 +17,28 @@ import main.functions as functions
 class Application:
     """Coordinate the Streamlit interface and user interactions."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize the application."""
-        self.data_analysis = None
+        self.data_analysis: data.DataAnalysis | None = None
 
-    def load_data(self):
+    def load_data(self) -> None:
         """Load hiking routes from the JSON data source."""
         self.data_analysis = data.DataAnalysis.from_file(
             data.DEFAULT_DATA_PATH
         )
 
-    def show_filters(self):
+    def show_filters(
+        self,
+    ) -> tuple[
+        tuple[float, float],
+        tuple[float, float],
+        tuple[int, int],
+    ] | None:
         """Display the route filter controls."""
         st.subheader("Wanderrouten filtern")
+
+        if self.data_analysis is None:
+            return None
 
         routes = self.data_analysis.data
 
@@ -91,7 +103,10 @@ class Application:
             difficulty_range,
         )
 
-    def sort_routes(self, routes):
+    def sort_routes(
+        self,
+        routes: list[data.HikingRoute],
+    ) -> list[data.HikingRoute]:
         """Sort the filtered routes by a selected attribute."""
         sort_attribute = st.selectbox(
             "Sortieren nach",
@@ -126,11 +141,14 @@ class Application:
             descending,
         )
 
-    def show_route_table(self, routes):
+    def show_route_table(
+        self,
+        routes: list[data.HikingRoute],
+    ) -> list[data.HikingRoute]:
         """Display routes in an interactive table."""
         st.subheader("Gefundene Wanderrouten")
 
-        routes_table = []
+        routes_table: list[dict[str, Any]] = []
 
         for route in routes:
             routes_table.append(
@@ -179,7 +197,7 @@ class Application:
             key="hiking_routes_table",
         )
 
-        selected_rows = table_result.get("selected_rows")
+        selected_rows: Any = table_result.get("selected_rows")
 
         if selected_rows is None:
             return []
@@ -190,7 +208,7 @@ class Application:
         if not selected_rows:
             return []
 
-        selected_ids = []
+        selected_ids: list[int] = []
 
         for row in selected_rows:
             if isinstance(row, dict) and "ID" in row:
@@ -202,7 +220,10 @@ class Application:
             if route.id in selected_ids
         ]
 
-    def show_routes_on_map(self, routes):
+    def show_routes_on_map(
+        self,
+        routes: list[data.HikingRoute],
+    ) -> None:
         """Display selected hiking routes on a Folium map."""
         map_object = fm.Map(
             location=[47.714849, 10.312662],
@@ -210,7 +231,7 @@ class Application:
             control_scale=True,
         )
 
-        colors = [
+        colors: list[str] = [
             "blue",
             "red",
             "green",
@@ -248,7 +269,9 @@ class Application:
             use_container_width=True,
         )
 
-    def show_location_filters(self):
+    def show_location_filters(
+        self,
+    ) -> tuple[str, int, str, int]:
         """Display start and end location filter controls."""
         st.subheader("Start- und Endpunkt eingrenzen")
 
@@ -295,7 +318,7 @@ class Application:
             end_radius,
         )
 
-    def run(self):
+    def run(self) -> None:
         """Run the complete application workflow."""
         st.set_page_config(
             page_title="Wander Routen Finder",
@@ -337,6 +360,9 @@ class Application:
             type="primary",
             key="search_hiking_routes",
         ):
+            if self.data_analysis is None:
+                return
+
             filtered_routes = functions.filter_by_range(
                 self.data_analysis.data,
                 distance_range[0],

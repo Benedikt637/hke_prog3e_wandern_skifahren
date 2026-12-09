@@ -1,3 +1,3 @@
 from . import data
 from . import functions
-from . import application
+from . import project_info

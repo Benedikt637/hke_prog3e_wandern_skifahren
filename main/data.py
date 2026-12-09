@@ -1,3 +1,4 @@
+
 """Data models and JSON loading for hiking routes."""
 
 import json
@@ -26,6 +27,30 @@ class HikingRoute:
     start_coordinates: list[float] = field(default_factory=list)
     coordinates: list[list[float]] = field(default_factory=list)
 
+    def __post_init__(self) -> None:
+        """Validate route coordinates after initialization."""
+        if self.start_coordinates:
+            self._validate_coordinate(self.start_coordinates)
+
+        for coordinate in self.coordinates:
+            self._validate_coordinate(coordinate)
+
+    @staticmethod
+    def _validate_coordinate(coordinate: list[float]) -> None:
+        """Check whether a coordinate contains valid latitude and longitude."""
+        if len(coordinate) != 2:
+            raise ValueError(
+                "A coordinate must contain latitude and longitude."
+            )
+
+        latitude, longitude = coordinate
+
+        if not -90 <= latitude <= 90:
+            raise ValueError("Invalid latitude.")
+
+        if not -180 <= longitude <= 180:
+            raise ValueError("Invalid longitude.")
+
     @property
     def id(self) -> int:
         """Return the route identifier."""
@@ -39,7 +64,7 @@ class HikingRoute:
 class JsonDataReader:
     """Read JSON or GeoJSON files and create route objects."""
 
-    file_format = ".json"
+    file_format: str = ".json"
 
     @staticmethod
     def _to_float(value: Any) -> float | None:
@@ -71,7 +96,7 @@ class JsonDataReader:
         else:
             coordinate_pairs = []
 
-        converted = []
+        converted: list[list[float]] = []
 
         for pair in coordinate_pairs:
             if not isinstance(pair, (list, tuple)) or len(pair) < 2:
@@ -83,7 +108,11 @@ class JsonDataReader:
             except (TypeError, ValueError):
                 continue
 
-            converted.append([latitude, longitude])
+            if (
+                -180 <= longitude <= 180
+                and -90 <= latitude <= 90
+            ):
+                converted.append([latitude, longitude])
 
         return converted
 
@@ -107,7 +136,7 @@ class JsonDataReader:
                 "FeatureCollection or a list of route objects."
             )
 
-        routes = []
+        routes: list[HikingRoute] = []
 
         for index, item in enumerate(items, start=1):
             if not isinstance(item, dict):
@@ -166,7 +195,7 @@ class RouteRepository:
         self,
         reader: JsonDataReader | None = None
     ) -> None:
-        self._reader = reader or JsonDataReader()
+        self._reader: JsonDataReader = reader or JsonDataReader()
 
     def load(self, file_path: str | Path) -> list[HikingRoute]:
         """Load route objects from the specified file."""
@@ -193,12 +222,12 @@ class DataAnalysis:
                 "All entries must be HikingRoute objects."
             )
 
-        self._data = items
+        self._data: list[HikingRoute] = items
 
     @property
-    def data(self) -> list[HikingRoute]:
-        """Return the stored route objects."""
-        return self._data
+    def data(self) -> tuple[HikingRoute, ...]:
+        """Return routes as an immutable collection."""
+        return tuple(self._data)
 
     @classmethod
     def from_file(
@@ -211,7 +240,7 @@ class DataAnalysis:
 
     def status(self) -> str:
         """Return a short loading status."""
-        return f"{len(self.data)} routes loaded"
+        return f"{len(self._data)} routes loaded"
 
 
 # Keep the previous class name available for compatibility.
