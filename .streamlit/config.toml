@@ -1,21 +1,24 @@
 [theme]
-base = "dark"
+font = "sans serif"
+baseRadius = "0.5rem"
+showSidebarBorder = true
 
-# Main colors
-primaryColor = "#136b02"
-backgroundColor = "#0B0B0D"
-secondaryBackgroundColor = "#3d3c3c"
-textColor = "#e4e4e7"
+[theme.light]
+primaryColor = "#2563EB"           # Crisp blue for buttons & active widgets
+backgroundColor = "#363434"        # Clean white main canvas
+secondaryBackgroundColor = "#F1F5F9" # Soft slate for inputs & containers
+textColor = "#0F172A"              # High-contrast dark slate text
+borderColor = "#E2E8F0"
 
-# Subtle UI details
-borderColor = "#0da526"
-showWidgetBorder = false
-baseRadius = "0.25rem"
+[theme.light.sidebar]
+backgroundColor = "#F8FAFC"        # Subtle contrast for navigation
 
-[theme.sidebar]
-backgroundColor = "#111113"
-secondaryBackgroundColor = "#17171A"
-showWidgetBorder = false
+[theme.dark]
+primaryColor = "#0c449e"
+backgroundColor = "#020e30"        # Deep navy-charcoal canvas
+secondaryBackgroundColor = "#919397" # Elevated surface for cards/inputs
+textColor = "#ffffff"
+borderColor = "#000000"
 
-[browser]
-gatherUsageStats = false
+[theme.dark.sidebar]
+backgroundColor = "#080B12"
