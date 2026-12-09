@@ -1,218 +1,175 @@
-"""Data models and JSON loading for hiking routes."""
-
 import json
-from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from dataclasses import dataclass, field
+from typing import List, Any, Union, Protocol, Dict
 
 
-DEFAULT_DATA_PATH = (
-    Path(__file__).resolve().parent
-    / "datasources"
-    / "Wanderwege.json"
-)
+# Helper function that safely converts different input types (int, float, comma or dot strings, None)
+# into a float and falls back to a default value on invalid inputs
+def _parse_float(value: Any, default: float = 0.0) -> float:
+    # Catch None and booleans (in Python subclasses of int) so they are not parsed incorrectly
+    if value is None or isinstance(value, bool):
+        return default
+    # Convert numeric values directly to float
+    if isinstance(value, (int, float)):
+        return float(value)
+    # Clean up strings (replace comma decimal separator with dot) and convert to float
+    if isinstance(value, str):
+        cleaned = value.strip().replace(",", ".")
+        try:
+            return float(cleaned)
+        except ValueError:
+            return default
+    # Return the default value for all other types
+    return default
 
 
+# Duck-typing interface for readers: any class implementing read(file) fits without inheritance
+class RouteReader(Protocol):
+    def read(self, file) -> List["Wanderdaten"]:
+        ...
+
+
+# Creates a data class Wanderdaten that stores the desired properties of a hiking route
 @dataclass
-class HikingRoute:
-    """Represent one hiking route with application-ready data."""
-
-    route_id: int
+class Wanderdaten:
     name: str
-    region: str
-    difficulty: str
-    duration: float | None = None
-    distance: float | None = None
-    start_coordinates: list[float] = field(default_factory=list)
-    coordinates: list[list[float]] = field(default_factory=list)
+    schwierigkeit: str
+    dauer: float
+    laenge: float
+    # default_factory=list ensures that lists default to empty when no values are passed
+    start_koordinaten: List[float] = field(default_factory=list)  # [lat, lon]
+    koordinaten: List[List[float]] = field(default_factory=list)  # [[lat, lon], ...]
 
-    @property
-    def id(self) -> int:
-        """Return the route identifier."""
-        return self.route_id
-
+    # Method that returns the number of coordinate points
     def n_samples(self) -> int:
-        """Return the number of coordinate points."""
-        return len(self.coordinates)
+        """Returns the number of coordinate points."""
+        return len(self.koordinaten)
 
 
+# Reader for JSON and GeoJSON files (satisfies RouteReader via duck typing)
 class JsonDataReader:
-    """Read JSON or GeoJSON files and create route objects."""
-
     file_format = ".json"
 
-    @staticmethod
-    def _to_float(value: Any) -> float | None:
-        """Convert a value to float, if possible."""
-        if value in (None, ""):
-            return None
+    # Method for reading JSON files and creating Wanderdaten instances
+    def read(self, file) -> List[Wanderdaten]:
+        # Opens the file in read mode with UTF-8 encoding and loads the content as JSON
+        with open(file, "r", encoding="utf-8") as f:
+            content = json.load(f)
 
-        try:
-            return float(value)
-        except (TypeError, ValueError):
-            return None
-
-    @staticmethod
-    def _get_coordinate_path(
-        item: dict[str, Any]
-    ) -> list[list[float]]:
-        """Convert GeoJSON coordinates to latitude-longitude pairs."""
-        geometry = item.get("geometry") or {}
-        raw_coordinates = geometry.get("coordinates") or []
-
-        if geometry.get("type") == "LineString":
-            coordinate_pairs = raw_coordinates
-        elif geometry.get("type") == "MultiLineString":
-            coordinate_pairs = [
-                point
-                for segment in raw_coordinates
-                for point in segment
-            ]
-        else:
-            coordinate_pairs = []
-
-        converted = []
-
-        for pair in coordinate_pairs:
-            if not isinstance(pair, (list, tuple)) or len(pair) < 2:
-                continue
-
-            try:
-                longitude = float(pair[0])
-                latitude = float(pair[1])
-            except (TypeError, ValueError):
-                continue
-
-            converted.append([latitude, longitude])
-
-        return converted
-
-    def read(self, file_path: str | Path) -> list[HikingRoute]:
-        """Load and validate routes from a JSON file."""
-        path = Path(file_path)
-
-        with path.open("r", encoding="utf-8") as file:
-            content = json.load(file)
-
-        if (
-            isinstance(content, dict)
-            and isinstance(content.get("features"), list)
-        ):
-            items = content["features"]
+        # Flexible: handles single objects, lists, or GeoJSON FeatureCollections
+        # Checks whether the data is present as a dictionary
+        if isinstance(content, dict):
+            # Distinguishes whether the data is inside "features" (GeoJSON FeatureCollection) or flat at the root
+            if "features" in content:
+                items = content["features"]
+            # If the data is flat at the root, it is converted into a list
+            else:
+                items = [content]
+        # If the data is already in a list, it is used directly
         elif isinstance(content, list):
             items = content
+        # If the data is neither a dictionary nor a list, it is converted into a list
         else:
-            raise ValueError(
-                "Unsupported JSON format. Expected a GeoJSON "
-                "FeatureCollection or a list of route objects."
-            )
+            items = [content]
 
         routes = []
+        for item in items:
+            # Distinguishes whether the attribute data is inside "properties" (GeoJSON) or directly on the object
+            props = item.get("properties", item)
 
-        for index, item in enumerate(items, start=1):
-            if not isinstance(item, dict):
-                continue
+            # Extract coordinates (supports GeoJSON "geometry.coordinates" or direct "coordinates")
+            raw_coords = []
+            if "geometry" in item and "coordinates" in item["geometry"]:
+                raw_coords = item["geometry"]["coordinates"]
+            elif "coordinates" in item:
+                raw_coords = item["coordinates"]
 
-            properties = item.get("properties", item)
+            # IMPORTANT: GeoJSON stores [lon, lat] (optionally with elevation) -> convert to [lat, lon] for Folium
+            folium_coords = [[lat, lon] for lon, lat, *_ in raw_coords] if raw_coords else []
 
-            if not isinstance(properties, dict):
-                continue
+            # Extract the first coordinate pair as the start coordinate, if available
+            start_coord = folium_coords[0] if folium_coords else []
 
-            coordinates = self._get_coordinate_path(item)
-            raw_id = properties.get("id", index)
-
-            try:
-                route_id = int(raw_id)
-            except (TypeError, ValueError):
-                route_id = index
-
-            routes.append(
-                HikingRoute(
-                    route_id=route_id,
-                    name=str(
-                        properties.get("name") or "Unknown route"
-                    ),
-                    region=str(
-                        properties.get("region") or "Unknown"
-                    ),
-                    difficulty=str(
-                        properties.get("sac_skala") or "Unknown"
-                    ),
-                    duration=self._to_float(
-                        properties.get("dauer_stunden")
-                    ),
-                    distance=self._to_float(
-                        properties.get("distanz_km")
-                    ),
-                    start_coordinates=(
-                        coordinates[0].copy() if coordinates else []
-                    ),
-                    coordinates=coordinates,
-                )
+            # Create a Wanderdaten instance with the extracted information and field fallbacks
+            route = Wanderdaten(
+                name=props.get("name", "Unknown Route"),
+                schwierigkeit=props.get("sac_skala", props.get("schwierigkeit", "Unknown")),
+                dauer=_parse_float(
+                    props.get("dauer_stunden", props.get("dauer_Stunden", props.get("dauer", props.get("dauer_h", 0.0))))
+                ),
+                laenge=_parse_float(
+                    props.get("distanz_km", props.get("laenge", props.get("laenge_km", 0.0)))
+                ),
+                start_koordinaten=start_coord,
+                koordinaten=folium_coords
             )
+            # The created route is appended to the list of routes
+            routes.append(route)
 
-        if not routes:
-            raise ValueError(
-                "The JSON file does not contain valid routes."
-            )
-
+        # routes is returned to from_file, which creates a Datenauswertung instance from it (auswertung.data)
         return routes
 
 
-class RouteRepository:
-    """Encapsulate route loading and file access."""
+# Class Datenauswertung that manages and provides the loaded hiking route data
+class Datenauswertung:
+    # Available readers by file extension (any object implementing read(file) can be added)
+    readers: Dict[str, RouteReader] = {
+        ".json": JsonDataReader(),
+    }
 
-    def __init__(
-        self,
-        reader: JsonDataReader | None = None
-    ) -> None:
-        self._reader = reader or JsonDataReader()
+    # Delegates normalization and validation directly to the data setter
+    def __init__(self, data: Union[Wanderdaten, List[Wanderdaten]]):
+        self.data = data
 
-    def load(self, file_path: str | Path) -> list[HikingRoute]:
-        """Load route objects from the specified file."""
-        return self._reader.read(file_path)
-
-
-class DataAnalysis:
-    """Provide a validated collection of hiking routes."""
-
-    def __init__(
-        self,
-        data: HikingRoute | list[HikingRoute]
-    ) -> None:
-        """Create an analysis collection from route objects."""
-        items = [data] if isinstance(data, HikingRoute) else list(data)
-
-        if not items:
-            raise ValueError("At least one route must be available.")
-
-        if not all(
-            isinstance(route, HikingRoute) for route in items
-        ):
-            raise TypeError(
-                "All entries must be HikingRoute objects."
-            )
-
-        self._data = items
-
+    # Attribute property for read access to the route list and encapsulation of _data
     @property
-    def data(self) -> list[HikingRoute]:
-        """Return the stored route objects."""
+    def data(self) -> List[Wanderdaten]:
         return self._data
 
-    @classmethod
-    def from_file(
-        cls,
-        file_path: str | Path
-    ) -> "DataAnalysis":
-        """Create an analysis instance from a JSON file."""
-        routes = RouteRepository().load(file_path)
-        return cls(routes)
+    # Setter for the data that ensures at least one route is passed
+    @data.setter
+    def data(self, value: Union[Wanderdaten, List[Wanderdaten]]) -> None:
+        # If value is a list, it is used directly
+        if isinstance(value, list):
+            items = value
+        # If value is a tuple, it is converted into a list
+        elif isinstance(value, tuple):
+            items = list(value)
+        # If value is a single Wanderdaten instance, it is converted into a list
+        else:
+            items = [value]
 
-    def status(self) -> str:
-        """Return a short loading status."""
+        # Prevents empty route lists
+        if not items:
+            raise ValueError("At least one route must be provided.")
+
+        # Stores the data in the private attribute _data
+        self._data = items
+
+    # Class method that creates a Datenauswertung instance from a file
+    @classmethod
+    def from_file(cls, file):
+        # Determines the file extension and converts it to lowercase
+        suffix = Path(file).suffix.lower()
+        # EAFP: fetch reader directly from readers and catch KeyError explicitly
+        try:
+            reader = cls.readers[suffix]
+        except KeyError:
+            raise ValueError(f"No reader registered for format '{suffix}'.")
+
+        # Keep read(file) outside the try block so errors while reading are not masked
+        return cls(reader.read(file))
+
+    # Returns a brief status message about the number of loaded routes
+    def status(self):
         return f"{len(self.data)} routes loaded"
 
 
-# Keep the previous class name available for compatibility.
-HikingData = HikingRoute
+# Default path to the hiking routes file relative to this data.py
+STANDARD_DATEI = Path(__file__).resolve().parent / "Wanderwege.json"
+
+# Only executed when data.py is run directly, not when imported by app.py
+if __name__ == "__main__":
+    auswertung = Datenauswertung.from_file(STANDARD_DATEI)
+    print(auswertung.status())
