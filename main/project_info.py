@@ -1,4 +1,4 @@
-class Application:
+class ProjectInfo:
     def status(self):
         self.name = "Wander Routen Finder"
         self.version = "0.2.0"
