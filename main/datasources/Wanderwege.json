@@ -5,7 +5,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 1,
+        "id": "KE-001",
         "name": "Mariaberg Moorlehrpfad",
         "region": "Mariaberg",
         "sac_skala": "T1",
@@ -81,7 +81,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 2,
+        "id": "KE-002",
         "name": "Buchenberg Seeuferweg",
         "region": "Buchenberg",
         "sac_skala": "T1",
@@ -189,7 +189,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 3,
+        "id": "KE-003",
         "name": "Blender Rundweg",
         "region": "Blender",
         "sac_skala": "T2",
@@ -297,7 +297,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 4,
+        "id": "KE-004",
         "name": "Rottachberg Gratwanderung",
         "region": "Rottachberg",
         "sac_skala": "T4",
@@ -401,7 +401,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 5,
+        "id": "KE-005",
         "name": "Grünten Panoramaroute",
         "region": "Grünten",
         "sac_skala": "T2",
@@ -477,7 +477,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 6,
+        "id": "KE-006",
         "name": "Niedersonthofener See Alpenblick-Weg",
         "region": "Niedersonthofener See",
         "sac_skala": "T2",
@@ -545,7 +545,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 7,
+        "id": "KE-007",
         "name": "Illerdurchbruch Gratwanderung",
         "region": "Illerdurchbruch",
         "sac_skala": "T2",
@@ -625,7 +625,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 8,
+        "id": "KE-008",
         "name": "Altusried Moorlehrpfad",
         "region": "Altusried",
         "sac_skala": "T1",
@@ -729,7 +729,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 9,
+        "id": "KE-009",
         "name": "Wiggensbach Gipfeltour",
         "region": "Wiggensbach",
         "sac_skala": "T3",
@@ -853,7 +853,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 10,
+        "id": "KE-010",
         "name": "Waltenhofen Seeuferweg",
         "region": "Waltenhofen",
         "sac_skala": "T1",
@@ -945,7 +945,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 11,
+        "id": "KE-011",
         "name": "Sulzberg Panoramaroute",
         "region": "Sulzberg",
         "sac_skala": "T1",
@@ -1041,7 +1041,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 12,
+        "id": "KE-012",
         "name": "Durach Genussrunde",
         "region": "Durach",
         "sac_skala": "T1",
@@ -1169,7 +1169,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 13,
+        "id": "KE-013",
         "name": "Kempter Wald Panoramaroute",
         "region": "Kempter Wald",
         "sac_skala": "T1",
@@ -1261,7 +1261,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 14,
+        "id": "KE-014",
         "name": "Elbsee Gratwanderung",
         "region": "Elbsee",
         "sac_skala": "T2",
@@ -1361,7 +1361,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 15,
+        "id": "KE-015",
         "name": "Öschlesee Quellenpfad",
         "region": "Öschlesee",
         "sac_skala": "T1",
@@ -1433,7 +1433,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 16,
+        "id": "KE-016",
         "name": "Rottachspeicher Kulturpfad",
         "region": "Rottachspeicher",
         "sac_skala": "T1",
@@ -1533,7 +1533,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 17,
+        "id": "KE-017",
         "name": "Wertachschlucht Alpenblick-Weg",
         "region": "Wertachschlucht",
         "sac_skala": "T2",
@@ -1609,7 +1609,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 18,
+        "id": "KE-018",
         "name": "Burghalde Kempten Panoramaroute",
         "region": "Burghalde Kempten",
         "sac_skala": "T2",
@@ -1729,7 +1729,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 19,
+        "id": "KE-019",
         "name": "Cambodunum Panoramaroute",
         "region": "Cambodunum",
         "sac_skala": "T2",
@@ -1801,7 +1801,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 20,
+        "id": "KE-020",
         "name": "Heisinger Tobel Rundweg",
         "region": "Heisinger Tobel",
         "sac_skala": "T3",
@@ -1877,7 +1877,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 21,
+        "id": "KE-021",
         "name": "Rohrbachtobel Alpenblick-Weg",
         "region": "Rohrbachtobel",
         "sac_skala": "T3",
@@ -1989,7 +1989,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 22,
+        "id": "KE-022",
         "name": "Eschacher Weiher Rundweg",
         "region": "Eschacher Weiher",
         "sac_skala": "T2",
@@ -2101,7 +2101,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 23,
+        "id": "KE-023",
         "name": "Schwarzer Grat Moorlehrpfad",
         "region": "Schwarzer Grat",
         "sac_skala": "T2",
@@ -2217,7 +2217,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 24,
+        "id": "KE-024",
         "name": "Hauchenberg Genussrunde",
         "region": "Hauchenberg",
         "sac_skala": "T2",
@@ -2301,7 +2301,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 25,
+        "id": "KE-025",
         "name": "Sonneneck Moorlehrpfad",
         "region": "Sonneneck",
         "sac_skala": "T1",
@@ -2381,7 +2381,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 26,
+        "id": "KE-026",
         "name": "Mariaberg Gratwanderung",
         "region": "Mariaberg",
         "sac_skala": "T3",
@@ -2497,7 +2497,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 27,
+        "id": "KE-027",
         "name": "Buchenberg Rundweg",
         "region": "Buchenberg",
         "sac_skala": "T1",
@@ -2609,7 +2609,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 28,
+        "id": "KE-028",
         "name": "Blender Waldpfad",
         "region": "Blender",
         "sac_skala": "T2",
@@ -2713,7 +2713,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 29,
+        "id": "KE-029",
         "name": "Rottachberg Tobelpfad",
         "region": "Rottachberg",
         "sac_skala": "T2",
@@ -2821,7 +2821,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 30,
+        "id": "KE-030",
         "name": "Grünten Moorlehrpfad",
         "region": "Grünten",
         "sac_skala": "T2",
@@ -2945,7 +2945,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 31,
+        "id": "KE-031",
         "name": "Niedersonthofener See Kulturpfad",
         "region": "Niedersonthofener See",
         "sac_skala": "T1",
@@ -3021,7 +3021,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 32,
+        "id": "KE-032",
         "name": "Illerdurchbruch Seeuferweg",
         "region": "Illerdurchbruch",
         "sac_skala": "T2",
@@ -3113,7 +3113,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 33,
+        "id": "KE-033",
         "name": "Altusried Gipfeltour",
         "region": "Altusried",
         "sac_skala": "T3",
@@ -3185,7 +3185,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 34,
+        "id": "KE-034",
         "name": "Wiggensbach Moorlehrpfad",
         "region": "Wiggensbach",
         "sac_skala": "T1",
@@ -3289,7 +3289,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 35,
+        "id": "KE-035",
         "name": "Waltenhofen Kapellenweg",
         "region": "Waltenhofen",
         "sac_skala": "T2",
@@ -3417,7 +3417,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 36,
+        "id": "KE-036",
         "name": "Sulzberg Gratwanderung",
         "region": "Sulzberg",
         "sac_skala": "T3",
@@ -3509,7 +3509,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 37,
+        "id": "KE-037",
         "name": "Durach Tobelpfad",
         "region": "Durach",
         "sac_skala": "T2",
@@ -3617,7 +3617,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 38,
+        "id": "KE-038",
         "name": "Kempter Wald Kulturpfad",
         "region": "Kempter Wald",
         "sac_skala": "T1",
@@ -3713,7 +3713,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 39,
+        "id": "KE-039",
         "name": "Elbsee Gratwanderung (Variante 2)",
         "region": "Elbsee",
         "sac_skala": "T2",
@@ -3845,7 +3845,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 40,
+        "id": "KE-040",
         "name": "Öschlesee Seeuferweg",
         "region": "Öschlesee",
         "sac_skala": "T1",
@@ -3929,7 +3929,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 41,
+        "id": "KE-041",
         "name": "Rottachspeicher Alpenblick-Weg",
         "region": "Rottachspeicher",
         "sac_skala": "T1",
@@ -4017,7 +4017,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 42,
+        "id": "KE-042",
         "name": "Wertachschlucht Genussrunde",
         "region": "Wertachschlucht",
         "sac_skala": "T2",
@@ -4125,7 +4125,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 43,
+        "id": "KE-043",
         "name": "Burghalde Kempten Tobelpfad",
         "region": "Burghalde Kempten",
         "sac_skala": "T3",
@@ -4241,7 +4241,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 44,
+        "id": "KE-044",
         "name": "Cambodunum Familienrunde",
         "region": "Cambodunum",
         "sac_skala": "T1",
@@ -4313,7 +4313,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 45,
+        "id": "KE-045",
         "name": "Heisinger Tobel Seeuferweg",
         "region": "Heisinger Tobel",
         "sac_skala": "T2",
@@ -4445,7 +4445,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 46,
+        "id": "KE-046",
         "name": "Rohrbachtobel Rundweg",
         "region": "Rohrbachtobel",
         "sac_skala": "T2",
@@ -4553,7 +4553,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 47,
+        "id": "KE-047",
         "name": "Eschacher Weiher Moorlehrpfad",
         "region": "Eschacher Weiher",
         "sac_skala": "T1",
@@ -4657,7 +4657,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 48,
+        "id": "KE-048",
         "name": "Schwarzer Grat Gipfeltour",
         "region": "Schwarzer Grat",
         "sac_skala": "T3",
@@ -4765,7 +4765,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 49,
+        "id": "KE-049",
         "name": "Hauchenberg Moorlehrpfad",
         "region": "Hauchenberg",
         "sac_skala": "T1",
@@ -4889,7 +4889,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 50,
+        "id": "KE-050",
         "name": "Sonneneck Kulturpfad",
         "region": "Sonneneck",
         "sac_skala": "T1",
@@ -5017,7 +5017,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 51,
+        "id": "KE-051",
         "name": "Großer Mariaberg-Genussrunde",
         "region": "Mariaberg",
         "sac_skala": "T2",
@@ -5149,7 +5149,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 52,
+        "id": "KE-052",
         "name": "Kemptener Buchenberg-Quellenpfad",
         "region": "Buchenberg",
         "sac_skala": "T1",
@@ -5257,7 +5257,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 53,
+        "id": "KE-053",
         "name": "Kemptener Blender-Moorlehrpfad",
         "region": "Blender",
         "sac_skala": "T2",
@@ -5365,7 +5365,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 54,
+        "id": "KE-054",
         "name": "Romantischer Rottachberg-Gipfeltour",
         "region": "Rottachberg",
         "sac_skala": "T4",
@@ -5469,7 +5469,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 55,
+        "id": "KE-055",
         "name": "Sonniger Grünten-Tobelpfad",
         "region": "Grünten",
         "sac_skala": "T2",
@@ -5589,7 +5589,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 56,
+        "id": "KE-056",
         "name": "Allgäuer Niedersonthofener See-Panoramaroute",
         "region": "Niedersonthofener See",
         "sac_skala": "T2",
@@ -5709,7 +5709,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 57,
+        "id": "KE-057",
         "name": "Kleiner Illerdurchbruch-Tobelpfad",
         "region": "Illerdurchbruch",
         "sac_skala": "T2",
@@ -5825,7 +5825,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 58,
+        "id": "KE-058",
         "name": "Romantischer Altusried-Familienrunde",
         "region": "Altusried",
         "sac_skala": "T2",
@@ -5929,7 +5929,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 59,
+        "id": "KE-059",
         "name": "Romantischer Wiggensbach-Waldpfad",
         "region": "Wiggensbach",
         "sac_skala": "T2",
@@ -6029,7 +6029,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 60,
+        "id": "KE-060",
         "name": "Sonniger Waltenhofen-Tobelpfad",
         "region": "Waltenhofen",
         "sac_skala": "T3",
@@ -6157,7 +6157,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 61,
+        "id": "KE-061",
         "name": "Romantischer Sulzberg-Moorlehrpfad",
         "region": "Sulzberg",
         "sac_skala": "T1",
@@ -6229,7 +6229,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 62,
+        "id": "KE-062",
         "name": "Wilder Durach-Kulturpfad",
         "region": "Durach",
         "sac_skala": "T2",
@@ -6345,7 +6345,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 63,
+        "id": "KE-063",
         "name": "Historischer Kempter Wald-Genussrunde",
         "region": "Kempter Wald",
         "sac_skala": "T2",
@@ -6441,7 +6441,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 64,
+        "id": "KE-064",
         "name": "Romantischer Elbsee-Tobelpfad",
         "region": "Elbsee",
         "sac_skala": "T2",
@@ -6573,7 +6573,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 65,
+        "id": "KE-065",
         "name": "Großer Öschlesee-Kulturpfad",
         "region": "Öschlesee",
         "sac_skala": "T2",
@@ -6657,7 +6657,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 66,
+        "id": "KE-066",
         "name": "Kleiner Rottachspeicher-Alpenblick-Weg",
         "region": "Rottachspeicher",
         "sac_skala": "T2",
@@ -6785,7 +6785,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 67,
+        "id": "KE-067",
         "name": "Unterer Wertachschlucht-Alpenblick-Weg",
         "region": "Wertachschlucht",
         "sac_skala": "T2",
@@ -6881,7 +6881,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 68,
+        "id": "KE-068",
         "name": "Unterer Burghalde Kempten-Kapellenweg",
         "region": "Burghalde Kempten",
         "sac_skala": "T1",
@@ -6993,7 +6993,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 69,
+        "id": "KE-069",
         "name": "Kemptener Cambodunum-Alpenblick-Weg",
         "region": "Cambodunum",
         "sac_skala": "T2",
@@ -7073,7 +7073,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 70,
+        "id": "KE-070",
         "name": "Kleiner Heisinger Tobel-Waldpfad",
         "region": "Heisinger Tobel",
         "sac_skala": "T3",
@@ -7197,7 +7197,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 71,
+        "id": "KE-071",
         "name": "Oberer Rohrbachtobel-Panoramaroute",
         "region": "Rohrbachtobel",
         "sac_skala": "T2",
@@ -7281,7 +7281,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 72,
+        "id": "KE-072",
         "name": "Sonniger Eschacher Weiher-Gipfeltour",
         "region": "Eschacher Weiher",
         "sac_skala": "T3",
@@ -7357,7 +7357,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 73,
+        "id": "KE-073",
         "name": "Kemptener Schwarzer Grat-Moorlehrpfad",
         "region": "Schwarzer Grat",
         "sac_skala": "T2",
@@ -7477,7 +7477,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 74,
+        "id": "KE-074",
         "name": "Allgäuer Hauchenberg-Seeuferweg",
         "region": "Hauchenberg",
         "sac_skala": "T2",
@@ -7593,7 +7593,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 75,
+        "id": "KE-075",
         "name": "Kemptener Sonneneck-Alpenblick-Weg",
         "region": "Sonneneck",
         "sac_skala": "T2",
@@ -7673,7 +7673,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 76,
+        "id": "KE-076",
         "name": "Allgäuer Mariaberg-Seeuferweg",
         "region": "Mariaberg",
         "sac_skala": "T2",
@@ -7753,7 +7753,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 77,
+        "id": "KE-077",
         "name": "Kleiner Buchenberg-Seeuferweg",
         "region": "Buchenberg",
         "sac_skala": "T2",
@@ -7877,7 +7877,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 78,
+        "id": "KE-078",
         "name": "Historischer Blender-Kulturpfad",
         "region": "Blender",
         "sac_skala": "T1",
@@ -7993,7 +7993,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 79,
+        "id": "KE-079",
         "name": "Unterer Rottachberg-Panoramaroute",
         "region": "Rottachberg",
         "sac_skala": "T2",
@@ -8097,7 +8097,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 80,
+        "id": "KE-080",
         "name": "Großer Grünten-Alpenblick-Weg",
         "region": "Grünten",
         "sac_skala": "T3",
@@ -8185,7 +8185,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 81,
+        "id": "KE-081",
         "name": "Wilder Niedersonthofener See-Rundweg",
         "region": "Niedersonthofener See",
         "sac_skala": "T1",
@@ -8289,7 +8289,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 82,
+        "id": "KE-082",
         "name": "Allgäuer Illerdurchbruch-Seeuferweg",
         "region": "Illerdurchbruch",
         "sac_skala": "T2",
@@ -8373,7 +8373,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 83,
+        "id": "KE-083",
         "name": "Großer Altusried-Familienrunde",
         "region": "Altusried",
         "sac_skala": "T1",
@@ -8457,7 +8457,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 84,
+        "id": "KE-084",
         "name": "Historischer Wiggensbach-Höhenweg",
         "region": "Wiggensbach",
         "sac_skala": "T3",
@@ -8525,7 +8525,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 85,
+        "id": "KE-085",
         "name": "Unterer Waltenhofen-Quellenpfad",
         "region": "Waltenhofen",
         "sac_skala": "T1",
@@ -8649,7 +8649,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 86,
+        "id": "KE-086",
         "name": "Historischer Sulzberg-Rundweg",
         "region": "Sulzberg",
         "sac_skala": "T1",
@@ -8773,7 +8773,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 87,
+        "id": "KE-087",
         "name": "Sonniger Durach-Gipfeltour",
         "region": "Durach",
         "sac_skala": "T3",
@@ -8873,7 +8873,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 88,
+        "id": "KE-088",
         "name": "Kleiner Kempter Wald-Seeuferweg",
         "region": "Kempter Wald",
         "sac_skala": "T1",
@@ -8993,7 +8993,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 89,
+        "id": "KE-089",
         "name": "Wilder Elbsee-Moorlehrpfad",
         "region": "Elbsee",
         "sac_skala": "T1",
@@ -9109,7 +9109,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 90,
+        "id": "KE-090",
         "name": "Kleiner Öschlesee-Kapellenweg",
         "region": "Öschlesee",
         "sac_skala": "T2",
@@ -9217,7 +9217,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 91,
+        "id": "KE-091",
         "name": "Oberer Rottachspeicher-Genussrunde",
         "region": "Rottachspeicher",
         "sac_skala": "T1",
@@ -9293,7 +9293,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 92,
+        "id": "KE-092",
         "name": "Großer Wertachschlucht-Familienrunde",
         "region": "Wertachschlucht",
         "sac_skala": "T3",
@@ -9373,7 +9373,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 93,
+        "id": "KE-093",
         "name": "Unterer Burghalde Kempten-Höhenweg",
         "region": "Burghalde Kempten",
         "sac_skala": "T3",
@@ -9449,7 +9449,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 94,
+        "id": "KE-094",
         "name": "Historischer Cambodunum-Familienrunde",
         "region": "Cambodunum",
         "sac_skala": "T1",
@@ -9553,7 +9553,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 95,
+        "id": "KE-095",
         "name": "Romantischer Heisinger Tobel-Panoramaroute",
         "region": "Heisinger Tobel",
         "sac_skala": "T2",
@@ -9677,7 +9677,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 96,
+        "id": "KE-096",
         "name": "Sonniger Rohrbachtobel-Kulturpfad",
         "region": "Rohrbachtobel",
         "sac_skala": "T2",
@@ -9805,7 +9805,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 97,
+        "id": "KE-097",
         "name": "Oberer Eschacher Weiher-Höhenweg",
         "region": "Eschacher Weiher",
         "sac_skala": "T2",
@@ -9905,7 +9905,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 98,
+        "id": "KE-098",
         "name": "Kemptener Schwarzer Grat-Waldpfad",
         "region": "Schwarzer Grat",
         "sac_skala": "T3",
@@ -10009,7 +10009,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 99,
+        "id": "KE-099",
         "name": "Wilder Hauchenberg-Waldpfad",
         "region": "Hauchenberg",
         "sac_skala": "T3",
@@ -10089,7 +10089,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": 100,
+        "id": "KE-100",
         "name": "Sonniger Sonneneck-Waldpfad",
         "region": "Sonneneck",
         "sac_skala": "T2",
