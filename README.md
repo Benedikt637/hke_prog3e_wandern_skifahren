@@ -29,6 +29,7 @@ Designziele:
 -Die routen die die Kriterien erfüllen werden links angezeigt und bei diesen kann man mit linksklick ein Menü ausklappen wo noch mal alle Daten angezeigt werden
 -In dem Menü ist die Möglichkeit die jeweilige route auf der karte zu zentrieren
 -Unten an der Website Projektdaten mit Entwicklern und co.
+-App mit Bilder verschönern, z.B. ein Berg oder so als Hintergrund
 
 Epics:
 
@@ -42,4 +43,4 @@ Anleitung:
 
 Notwendige libraries mit "py -m pip install -r requirements.txt" installieren (im Projekt Ordner ausführen)
 App starten mit "py -m streamlit run app.py" (im Projekt Ordner ausführen)
-Hinweise zum Projekt erhalten mit "py application.py" (im main Ordner ausführen)
+Hinweise zum Projekt erhalten mit "py project_info.py" (im main Ordner ausführen)

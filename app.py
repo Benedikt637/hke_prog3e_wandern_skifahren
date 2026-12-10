@@ -9,7 +9,7 @@ from streamlit_folium import st_folium
 
 import main.data as data
 import main.functions as functions
-
+from main.app_config import FOOTER_HTML
 
 class Application:
     """Coordinate the Streamlit interface and user interactions."""
@@ -435,3 +435,4 @@ class Application:
 if __name__ == "__main__":
     app = Application()
     app.run()
+    st.markdown(FOOTER_HTML, unsafe_allow_html=True)

@@ -17,7 +17,7 @@ class ProjectInfo:
         print(f"Tags: {self.tags}")
         print("======================================================================================")
         print("")
-
+    
 if __name__ == "__main__":
-    app = Application()
+    app = ProjectInfo()
     app.status()
