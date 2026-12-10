@@ -19,9 +19,9 @@ class Application:
         self.data_analysis = None
 
     def load_data(self):
-        """Load hiking routes from the JSON data source."""
-        self.data_analysis = data.DataAnalysis.from_file(
-            data.DEFAULT_DATA_PATH
+        """Load hiking routes from the JSON and CSV data sources."""
+        self.data_analysis = data.DataAnalysis.from_files(
+            data.DEFAULT_DATA_PATHS
         )
 
     def show_filters(self):
@@ -194,7 +194,7 @@ class Application:
 
         for row in selected_rows:
             if isinstance(row, dict) and "ID" in row:
-                selected_ids.append(int(row["ID"]))
+                selected_ids.append(row["ID"])
 
         return [
             route
