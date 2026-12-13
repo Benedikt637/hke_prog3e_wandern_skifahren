@@ -4,6 +4,7 @@ import pandas as pd
 import streamlit as st
 from st_aggrid import AgGrid, GridOptionsBuilder, JsCode
 from streamlit_folium import st_folium
+import base64 # for picture import
 
 from main.app_config import FOOTER_HTML
 
@@ -14,8 +15,22 @@ def configure_page():
         layout="wide",
     )
 
-    st.title("Wander Routen Finder")
+    show_background_image("images/background.jpg")
 
+    column_left, column_right = st.columns([1, 3])
+
+    with column_left:
+        show_distance_filter(
+            st.session_state["route_distances"]
+        )
+        show_duration_filter(
+            st.session_state["route_durations"]
+        )
+
+    with column_right:
+        show_difficulty_filter()
+        show_start_filter()
+        show_end_filter()
 
 def show_error(message):
     st.error(message)
@@ -37,11 +52,8 @@ def show_divider():
     st.divider()
 
 
-def show_filters(distances, durations):
-    st.subheader("Wanderrouten filtern")
-
+def show_distance_filter(distances):
     max_distance = math.ceil(max(distances) * 2) / 2
-    max_duration = math.ceil(max(durations) * 2) / 2
 
     st.markdown("**Weglänge (km)**")
 
@@ -54,6 +66,11 @@ def show_filters(distances, durations):
         label_visibility="collapsed",
         key="distance_range",
     )
+    return distance_range
+
+
+def show_duration_filter(durations):
+    max_duration = math.ceil(max(durations) * 2) / 2
 
     st.markdown("**Dauer (Stunden)**")
 
@@ -66,7 +83,10 @@ def show_filters(distances, durations):
         label_visibility="collapsed",
         key="duration_range",
     )
+    return duration_range
 
+
+def show_difficulty_filter():
     st.markdown("**Schwierigkeitsgrad (SAC)**")
 
     difficulty_range = st.slider(
@@ -78,62 +98,45 @@ def show_filters(distances, durations):
         label_visibility="collapsed",
         key="difficulty_range",
     )
+    return difficulty_range
 
-    return (
-        distance_range,
-        duration_range,
-        difficulty_range,
+
+def show_start_filter():
+    st.markdown("**Startpunkt**")
+
+    start_place = st.text_input(
+        "Startort eingeben",
+        placeholder="z. B. Kempten",
+        key="start_place",
     )
 
-# Show start and end location controls
-def show_location_filters():
-    
-    st.subheader("Start- und Endpunkt eingrenzen")
-
-    start_column, end_column = st.columns(2)
-
-    with start_column:
-
-        st.markdown("**Startpunkt**")
-
-        start_place = st.text_input(
-            "Startort eingeben",
-            placeholder="z. B. Kempten",
-            key="start_place",
-        )
-
-        start_radius = st.slider(
-            "Radius um den Startpunkt (km)",
-            min_value=1,
-            max_value=50,
-            value=10,
-            key="start_radius",
-        )
-
-    with end_column:
-
-        st.markdown("**Endpunkt**")
-
-        end_place = st.text_input(
-            "Endort eingeben",
-            placeholder="z. B. Oberstdorf",
-            key="end_place",
-        )
-
-        end_radius = st.slider(
-            "Radius um den Endpunkt (km)",
-            min_value=1,
-            max_value=50,
-            value=10,
-            key="end_radius",
-        )
-
-    return (
-        start_place,
-        start_radius,
-        end_place,
-        end_radius,
+    start_radius = st.slider(
+        "Radius um den Startpunkt (km)",
+        min_value=1,
+        max_value=50,
+        value=10,
+        key="start_radius",
     )
+    return start_place, start_radius
+
+
+def show_end_filter():
+    st.markdown("**Endpunkt**")
+
+    end_place = st.text_input(
+        "Endort eingeben",
+        placeholder="z. B. Oberstdorf",
+        key="end_place",
+    )
+
+    end_radius = st.slider(
+        "Radius um den Endpunkt (km)",
+        min_value=1,
+        max_value=50,
+        value=10,
+        key="end_radius",
+    )
+    return end_place, end_radius
 
 
 def show_search_button():
@@ -141,7 +144,7 @@ def show_search_button():
         "Wanderrouten suchen",
         type="primary",
         key="search_hiking_routes",
-    )
+        )
 
 
 def get_filtered_routes():
@@ -168,6 +171,7 @@ def show_route_table(routes):
     ]
 
     dataframe = pd.DataFrame(routes_table)
+
 
     grid_builder = GridOptionsBuilder.from_dataframe(
         dataframe
@@ -312,4 +316,37 @@ def show_info_footer():
     st.markdown(
         FOOTER_HTML,
         unsafe_allow_html=True,
+    )
+
+
+# AI generated function to show a background image in Streamlit
+def show_background_image(image_path):
+    with open(image_path, "rb") as image_file:
+        encoded_image = base64.b64encode(
+            image_file.read()
+        ).decode()
+
+    st.markdown(
+        f"""
+        <div style="
+            background-image: url('data:image/jpeg;base64,{encoded_image}');
+            background-size: cover;
+            background-position: center;
+            height: 300px;
+            width: 100%;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        ">
+            <h1 style="
+                color: green;
+                font-size: 175px;
+                text-shadow: 10px 10px 25px black;
+            ">
+                Wander Routen Finder
+            </h1>
+        </div>
+        """,
+        unsafe_allow_html=True
     )
