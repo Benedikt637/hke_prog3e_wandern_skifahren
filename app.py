@@ -1,45 +1,17 @@
-
-"""Main application logic for the hiking route finder."""
-
 import math
 
-import main.data as data
-import main.functions as functions
-
-from main.user_interface import (
-    configure_page,
-    show_error,
-    show_warning,
-    show_info,
-    show_success,
-    show_divider,
-    show_filters,
-    show_location_filters,
-    show_search_button,
-    get_filtered_routes,
-    save_filtered_routes,
-    show_route_table,
-    show_results,
-    show_footer,
-)
-
+from main import *
 
 class Application:
-    """Coordinate the hiking route finder application."""
-
     def __init__(self):
         self.data_analysis = None
 
     def load_data(self):
-        """Load hiking routes from data sources."""
-
         self.data_analysis = data.DataAnalysis.from_files(
             data.DEFAULT_DATA_PATHS
         )
 
     def sort_routes(self, routes, sort_attribute, descending):
-        """Sort routes by the selected attribute."""
-
         if sort_attribute == "Name":
             return functions.sort_by_name(routes, descending)
 
@@ -67,8 +39,6 @@ class Application:
         end_place,
         end_radius,
     ):
-        """Filter routes according to selected criteria."""
-
         filtered_routes = functions.filter_by_range(
             self.data_analysis.data,
             distance_range[0],
@@ -118,9 +88,7 @@ class Application:
         return filtered_routes
 
     def run(self):
-        """Run the complete application workflow."""
-
-        configure_page()
+        user_interface.configure_page()
 
         try:
             self.load_data()
@@ -131,7 +99,7 @@ class Application:
             TypeError,
         ) as error:
 
-            show_error(
+            user_interface.show_error(
                 f"Fehler beim Laden der Daten: {error}"
             )
             return
@@ -149,13 +117,13 @@ class Application:
         ]
 
         if not distances or not durations:
-            show_warning(
+            user_interface.show_warning(
                 "Es fehlen Längen- oder Zeitangaben."
             )
             return
 
         distance_range, duration_range, difficulty_range = (
-            show_filters(distances, durations)
+            user_interface.show_filters(distances, durations)
         )
 
         (
@@ -163,9 +131,9 @@ class Application:
             start_radius,
             end_place,
             end_radius,
-        ) = show_location_filters()
+        ) = user_interface.show_location_filters()
 
-        if show_search_button():
+        if user_interface.show_search_button():
 
             filtered_routes = self.filter_routes(
                 distance_range,
@@ -180,37 +148,37 @@ class Application:
             if filtered_routes is None:
                 return
 
-            save_filtered_routes(filtered_routes)
+            user_interface.save_filtered_routes(filtered_routes)
 
-        filtered_routes = get_filtered_routes()
+        filtered_routes = user_interface.get_filtered_routes()
 
         if filtered_routes is None:
-            show_info(
+            user_interface.show_info(
                 "Stelle deine Filter ein und starte die Suche."
             )
             return
 
-        show_divider()
+        user_interface.show_divider()
 
         if not filtered_routes:
-            show_warning(
+            user_interface.show_warning(
                 "Keine passenden Wanderrouten gefunden."
             )
             return
 
-        show_success(
+        user_interface.show_success(
             f"{len(filtered_routes)} passende Wanderrouten gefunden."
         )
 
-        selected_routes = show_route_table(
+        selected_routes = user_interface.show_route_table(
             filtered_routes
         )
 
-        show_divider()
+        user_interface.show_divider()
 
-        show_results(selected_routes)
+        user_interface.show_results(selected_routes)
 
-        show_footer()
+        user_interface.show_info_footer()
 
 
 if __name__ == "__main__":

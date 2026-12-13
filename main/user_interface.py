@@ -1,10 +1,7 @@
-
-"""Presentation layer for the hiking route finder."""
-
+import math
 import folium as fm
 import pandas as pd
 import streamlit as st
-
 from st_aggrid import AgGrid, GridOptionsBuilder, JsCode
 from streamlit_folium import st_folium
 
@@ -12,8 +9,6 @@ from main.app_config import FOOTER_HTML
 
 
 def configure_page():
-    """Configure the Streamlit page."""
-
     st.set_page_config(
         page_title="Wander Routen Finder",
         layout="wide",
@@ -23,38 +18,26 @@ def configure_page():
 
 
 def show_error(message):
-    """Display an error message."""
-
     st.error(message)
 
 
 def show_warning(message):
-    """Display a warning message."""
-
     st.warning(message)
 
 
 def show_info(message):
-    """Display an information message."""
-
     st.info(message)
 
 
 def show_success(message):
-    """Display a success message."""
-
     st.success(message)
 
 
 def show_divider():
-    """Display a divider."""
-
     st.divider()
 
 
 def show_filters(distances, durations):
-    """Display route filter controls."""
-
     st.subheader("Wanderrouten filtern")
 
     max_distance = math.ceil(max(distances) * 2) / 2
@@ -64,7 +47,7 @@ def show_filters(distances, durations):
 
     distance_range = st.slider(
         "Gewünschte Länge",
-        min_value=0.0,
+        min_value=.0,
         max_value=float(max_distance),
         value=(0.0, float(max_distance)),
         step=0.5,
@@ -102,10 +85,9 @@ def show_filters(distances, durations):
         difficulty_range,
     )
 
-
+# Show start and end location controls
 def show_location_filters():
-    """Display start and end location controls."""
-
+    
     st.subheader("Start- und Endpunkt eingrenzen")
 
     start_column, end_column = st.columns(2)
@@ -155,8 +137,6 @@ def show_location_filters():
 
 
 def show_search_button():
-    """Display the route search button."""
-
     return st.button(
         "Wanderrouten suchen",
         type="primary",
@@ -165,20 +145,14 @@ def show_search_button():
 
 
 def get_filtered_routes():
-    """Retrieve filtered routes from session state."""
-
     return st.session_state.get("filtered_routes")
 
 
 def save_filtered_routes(routes):
-    """Save filtered routes in session state."""
-
     st.session_state["filtered_routes"] = routes
 
 
 def show_route_table(routes):
-    """Display routes in an interactive table."""
-
     st.subheader("Gefundene Wanderrouten")
 
     routes_table = [
@@ -251,8 +225,6 @@ def show_route_table(routes):
 
 
 def show_selected_routes(selected_routes):
-    """Display details of selected routes."""
-
     st.subheader("Ausgewählte Routen")
 
     if not selected_routes:
@@ -280,8 +252,6 @@ def show_selected_routes(selected_routes):
 
 
 def show_routes_on_map(routes):
-    """Display selected hiking routes on a Folium map."""
-
     map_object = fm.Map(
         location=[47.714849, 10.312662],
         zoom_start=11,
@@ -329,8 +299,6 @@ def show_routes_on_map(routes):
 
 
 def show_results(selected_routes):
-    """Display selected routes and map."""
-
     column1, column2 = st.columns([1, 3])
 
     with column1:
@@ -340,9 +308,7 @@ def show_results(selected_routes):
         show_routes_on_map(selected_routes)
 
 
-def show_footer():
-    """Display the application footer."""
-
+def show_info_footer():
     st.markdown(
         FOOTER_HTML,
         unsafe_allow_html=True,
