@@ -47,7 +47,7 @@ def show_filters(distances, durations):
 
     distance_range = st.slider(
         "Gewünschte Länge",
-        min_value=.0,
+        min_value=0.0,
         max_value=float(max_distance),
         value=(0.0, float(max_distance)),
         step=0.5,

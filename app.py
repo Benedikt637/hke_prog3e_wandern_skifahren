@@ -1,91 +1,13 @@
-import math
-
 from main import *
 
 class Application:
     def __init__(self):
-        self.data_analysis = None
+        self.route_data = None
 
     def load_data(self):
-        self.data_analysis = data.DataAnalysis.from_files(
+        self.route_data = data.DataAnalysis.from_files(
             data.DEFAULT_DATA_PATHS
         )
-
-    def sort_routes(self, routes, sort_attribute, descending):
-        if sort_attribute == "Name":
-            return functions.sort_by_name(routes, descending)
-
-        if sort_attribute == "Schwierigkeit":
-            return functions.sort_by_difficulty(
-                routes, descending
-            )
-
-        if sort_attribute == "Länge":
-            return functions.sort_by_distance(
-                routes, descending
-            )
-
-        return functions.sort_by_duration(
-            routes, descending
-        )
-
-    def filter_routes(
-        self,
-        distance_range,
-        duration_range,
-        difficulty_range,
-        start_place,
-        start_radius,
-        end_place,
-        end_radius,
-    ):
-        filtered_routes = functions.filter_by_range(
-            self.data_analysis.data,
-            distance_range[0],
-            distance_range[1],
-            duration_range[0],
-            duration_range[1],
-            difficulty_range[0],
-            difficulty_range[1],
-        )
-
-        start_coordinates = None
-
-        if start_place.strip():
-
-            start_coordinates = functions.get_coordinates(
-                start_place
-            )
-
-            if start_coordinates is None:
-                show_error(
-                    f"Startort '{start_place}' wurde nicht gefunden."
-                )
-                return None
-
-        end_coordinates = None
-
-        if end_place.strip():
-
-            end_coordinates = functions.get_coordinates(
-                end_place
-            )
-
-            if end_coordinates is None:
-                show_error(
-                    f"Endort '{end_place}' wurde nicht gefunden."
-                )
-                return None
-
-        filtered_routes = functions.filter_by_start_and_end(
-            filtered_routes,
-            start_coordinates=start_coordinates,
-            end_coordinates=end_coordinates,
-            start_radius=start_radius,
-            end_radius=end_radius,
-        )
-
-        return filtered_routes
 
     def run(self):
         user_interface.configure_page()
@@ -104,46 +26,31 @@ class Application:
             )
             return
 
-        distances = [
-            route.distance
-            for route in self.data_analysis.data
-            if route.distance is not None
-        ]
+        route_distances = functions.get_route_distance(self.route_data.data)
+        route_durations = functions.get_route_duration(self.route_data.data)
 
-        durations = [
-            route.duration
-            for route in self.data_analysis.data
-            if route.duration is not None
-        ]
-
-        if not distances or not durations:
+        if not route_distances or not route_durations:
             user_interface.show_warning(
                 "Es fehlen Längen- oder Zeitangaben."
             )
             return
 
         distance_range, duration_range, difficulty_range = (
-            user_interface.show_filters(distances, durations)
-        )
+            user_interface.show_filters(route_distances, route_durations))
 
-        (
-            start_place,
-            start_radius,
-            end_place,
-            end_radius,
-        ) = user_interface.show_location_filters()
+        (start_place, start_radius, end_place, end_radius,) = user_interface.show_location_filters()
 
         if user_interface.show_search_button():
 
-            filtered_routes = self.filter_routes(
+            filtered_routes = functions.filter_routes(
+                self.route_data,
                 distance_range,
                 duration_range,
                 difficulty_range,
                 start_place,
                 start_radius,
                 end_place,
-                end_radius,
-            )
+                end_radius,)
 
             if filtered_routes is None:
                 return
@@ -154,25 +61,20 @@ class Application:
 
         if filtered_routes is None:
             user_interface.show_info(
-                "Stelle deine Filter ein und starte die Suche."
-            )
+                "Stelle deine Filter ein und starte die Suche.")
             return
 
         user_interface.show_divider()
 
         if not filtered_routes:
             user_interface.show_warning(
-                "Keine passenden Wanderrouten gefunden."
-            )
+                "Keine passenden Wanderrouten gefunden.")
             return
 
         user_interface.show_success(
-            f"{len(filtered_routes)} passende Wanderrouten gefunden."
-        )
+            f"{len(filtered_routes)} passende Wanderrouten gefunden.")
 
-        selected_routes = user_interface.show_route_table(
-            filtered_routes
-        )
+        selected_routes = user_interface.show_route_table(filtered_routes)
 
         user_interface.show_divider()
 
@@ -182,5 +84,4 @@ class Application:
 
 
 if __name__ == "__main__":
-    app = Application()
-    app.run()
+    Application().run()
