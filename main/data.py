@@ -13,7 +13,7 @@ DEFAULT_DATA_PATHS = (
 
 # Duck-typing interface for readers: any class implementing read(file) fits without inheritance
 class RouteReader(Protocol):
-    def read(self, file) -> List["HikingRoute"]:
+    def read(self, file: Union[str, Path]) -> List["HikingRoute"]:
         ...
 
 
@@ -50,7 +50,7 @@ class DataAnalysis:
     }
 
     # Delegates normalization and validation directly to the data setter
-    def __init__(self, data: Union[HikingRoute, List[HikingRoute]]):
+    def __init__(self, data: Union[HikingRoute, List[HikingRoute]]) -> None:
         self.data = data
 
     # Attribute property for read access to the route list and encapsulation of _data
@@ -80,7 +80,7 @@ class DataAnalysis:
 
     # Class method that creates a Datenauswertung instance from a file
     @classmethod
-    def from_file(cls, file):
+    def from_file(cls, file: Union[str, Path]) -> "DataAnalysis":
         """Create an analysis instance from one supported data file."""
         suffix = Path(file).suffix.lower()
         # EAFP: fetch reader directly from readers and catch KeyError explicitly
@@ -93,7 +93,7 @@ class DataAnalysis:
         return cls(reader.read(file))
 
     @classmethod
-    def from_files(cls, files: Sequence[Union[str, Path]]):
+    def from_files(cls, files: Sequence[Union[str, Path]]) -> "DataAnalysis":
         """Combine routes loaded from multiple supported data files."""
         routes = []
         for file in files:
@@ -107,7 +107,7 @@ class DataAnalysis:
         return cls(routes)
 
     # Returns a brief status message about the number of loaded routes
-    def status(self):
+    def status(self) -> str:
         return f"{len(self.data)} routes loaded"
 
 
