@@ -1,6 +1,8 @@
 """Streamlit presentation layer for the hiking route finder."""
 
 import math
+from typing import Sequence
+
 import folium as fm
 import pandas as pd
 import streamlit as st
@@ -14,17 +16,19 @@ import main.functions as functions
 class Application:
     """Coordinate the Streamlit interface and user interactions."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize the application."""
-        self.data_analysis = None
+        self.data_analysis: data.DataAnalysis | None = None
 
-    def load_data(self):
+    def load_data(self) -> None:
         """Load hiking routes from the JSON and CSV data sources."""
         self.data_analysis = data.DataAnalysis.from_files(
             data.DEFAULT_DATA_PATHS
         )
 
-    def show_filters(self):
+    def show_filters(
+        self,
+    ) -> tuple[tuple[float, float], tuple[float, float], tuple[int, int]] | None:
         """Display the route filter controls."""
         st.subheader("Wanderrouten filtern")
 
@@ -91,7 +95,10 @@ class Application:
             difficulty_range,
         )
 
-    def sort_routes(self, routes):
+    def sort_routes(
+        self,
+        routes: Sequence[data.HikingRoute],
+    ) -> list[data.HikingRoute]:
         """Sort the filtered routes by a selected attribute."""
         sort_attribute = st.selectbox(
             "Sortieren nach",
@@ -126,7 +133,10 @@ class Application:
             descending,
         )
 
-    def show_route_table(self, routes):
+    def show_route_table(
+        self,
+        routes: Sequence[data.HikingRoute],
+    ) -> list[data.HikingRoute]:
         """Display routes in an interactive table."""
         st.subheader("Gefundene Wanderrouten")
 
@@ -202,7 +212,10 @@ class Application:
             if route.id in selected_ids
         ]
 
-    def show_routes_on_map(self, routes):
+    def show_routes_on_map(
+        self,
+        routes: Sequence[data.HikingRoute],
+    ) -> None:
         """Display selected hiking routes on a Folium map."""
         map_object = fm.Map(
             location=[47.714849, 10.312662],
@@ -248,7 +261,7 @@ class Application:
             use_container_width=True,
         )
 
-    def show_location_filters(self):
+    def show_location_filters(self) -> tuple[str, int, str, int]:
         """Display start and end location filter controls."""
         st.subheader("Start- und Endpunkt eingrenzen")
 
@@ -295,7 +308,7 @@ class Application:
             end_radius,
         )
 
-    def run(self):
+    def run(self) -> None:
         """Run the complete application workflow."""
         st.set_page_config(
             page_title="Wander Routen Finder",
