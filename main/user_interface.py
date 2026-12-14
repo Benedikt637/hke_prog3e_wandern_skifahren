@@ -6,7 +6,9 @@ from st_aggrid import AgGrid, GridOptionsBuilder, JsCode
 from streamlit_folium import st_folium
 import base64 # for picture import
 
-from main.app_config import FOOTER_HTML
+import main
+from main.project_info_footer import FOOTER_HTML
+
 
 
 def configure_page():
@@ -20,17 +22,56 @@ def configure_page():
     column_left, column_right = st.columns([1, 3])
 
     with column_left:
-        show_distance_filter(
-            st.session_state["route_distances"]
+        st.write("") # Space in UI for better layout 
+        distance_range = show_distance_filter(
+        main.functions.get_route_distance(data_analysis.data)
+    )
+
+        duration_range = show_duration_filter(
+            main.functions.get_route_duration(data_analysis.data)
         )
-        show_duration_filter(
-            st.session_state["route_durations"]
-        )
+        with st.expander("Weitere Filter"):
+             difficulty_range = show_difficulty_filter()
+             start_place, start_radius = show_start_filter()
+             end_place, end_radius = show_end_filter()
+
 
     with column_right:
-        show_difficulty_filter()
-        show_start_filter()
-        show_end_filter()
+        st.write("") # Space in UI for better layout 
+
+        filtered_routes = main.functions.filter_routes(
+                data_analysis.data,
+                distance_range,
+                duration_range,
+                difficulty_range,
+                start_place,
+                start_radius,
+                end_place,
+                end_radius,
+            )
+    
+        # Karte mit den ausgewählten Routen anzeigen
+        selected_routes = show_route_table(filtered_routes)
+
+        map_object = create_map()
+
+        show_routes_on_map(
+            map_object,
+            selected_routes
+        )
+
+    show_info_footer()
+        
+
+
+
+def get_filtered_routes() -> list[main.data.HikingRoute]:
+    return st.session_state.get("filtered_routes", [])
+
+
+def save_filtered_routes(routes):
+    st.session_state["filtered_routes"] = routes
+
 
 def show_error(message):
     st.error(message)
@@ -147,15 +188,9 @@ def show_search_button():
         )
 
 
-def get_filtered_routes():
-    return st.session_state.get("filtered_routes")
-
-
-def save_filtered_routes(routes):
-    st.session_state["filtered_routes"] = routes
-
-
-def show_route_table(routes):
+def show_route_table(
+    routes: list[main.data.HikingRoute],
+) -> list[main.data.HikingRoute]:
     st.subheader("Gefundene Wanderrouten")
 
     routes_table = [
@@ -197,7 +232,7 @@ def show_route_table(routes):
     table_result = AgGrid(
         dataframe,
         gridOptions=grid_builder.build(),
-        height=400,
+        height=350,
         theme="streamlit",
         allow_unsafe_jscode=True,
         update_on=["selectionChanged"],
@@ -239,7 +274,6 @@ def show_selected_routes(selected_routes):
         return
 
     for route in selected_routes:
-
         with st.expander(route.name):
 
             st.write(f"**Region:** {route.region}")
@@ -255,12 +289,18 @@ def show_selected_routes(selected_routes):
             )
 
 
-def show_routes_on_map(routes):
-    map_object = fm.Map(
+def create_map() -> fm.Map:
+    return fm.Map(
         location=[47.714849, 10.312662],
         zoom_start=11,
         control_scale=True,
     )
+
+
+def show_routes_on_map(
+    map_object: fm.Map,
+    routes: list[main.data.HikingRoute],
+) -> None:
 
     colors = [
         "blue",
@@ -271,8 +311,8 @@ def show_routes_on_map(routes):
         "darkred",
     ]
 
-    for index, route in enumerate(routes):
 
+    for index, route in enumerate(routes):
         if not route.coordinates:
             continue
 
@@ -297,7 +337,7 @@ def show_routes_on_map(routes):
     st_folium(
         map_object,
         width=None,
-        height=650,
+        height=450,
         use_container_width=True,
     )
 
@@ -332,7 +372,7 @@ def show_background_image(image_path):
             background-image: url('data:image/jpeg;base64,{encoded_image}');
             background-size: cover;
             background-position: center;
-            height: 300px;
+            height: 150px;
             width: 100%;
             border-radius: 12px;
             display: flex;
@@ -340,8 +380,8 @@ def show_background_image(image_path):
             justify-content: center;
         ">
             <h1 style="
-                color: green;
-                font-size: 175px;
+                color: brown;
+                font-size: 125px;
                 text-shadow: 10px 10px 25px black;
             ">
                 Wander Routen Finder

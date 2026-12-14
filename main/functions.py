@@ -1,5 +1,3 @@
-"""Business logic for filtering, sorting, and geocoding hiking routes."""
-
 import math
 from functools import lru_cache
 from typing import Sequence, TypeVar
@@ -13,7 +11,7 @@ from main.data import HikingRoute
 
 RouteT = TypeVar("RouteT", bound=HikingRoute)
 
-_geocoder = Nominatim(
+_geocoder : Nominatim = Nominatim(
     user_agent="hke_hiking_route_finder"
 )
 
@@ -258,24 +256,6 @@ def calculate_distance(
 
     return earth_radius_km * central_angle
 
-# Nicht mehr in Gebrauch
-"""def sort_routes(routes, sort_attribute, descending):
-        if sort_attribute == "Name":
-            return sort_by_name(routes, descending)
-
-        if sort_attribute == "Schwierigkeit":
-            return sort_by_difficulty(
-                routes, descending
-            )
-
-        if sort_attribute == "Länge":
-            return sort_by_distance(
-                routes, descending
-            )
-
-        return sort_by_duration(
-            routes, descending
-        )"""
 
 def filter_routes(
         data_analysis,
@@ -287,7 +267,7 @@ def filter_routes(
         end_place,
         end_radius,):
         filtered_routes = filter_by_range(
-            data_analysis.data,
+            data_analysis,
             distance_range[0],
             distance_range[1],
             duration_range[0],
@@ -333,6 +313,7 @@ def filter_routes(
         )
 
         return filtered_routes
+
 
 def filter_by_start_and_end(
     routes: Sequence[RouteT],
