@@ -13,7 +13,7 @@ from main.data import HikingRoute
 
 RouteT = TypeVar("RouteT", bound=HikingRoute)
 
-_geocoder = Nominatim(
+_geocoder: Nominatim = Nominatim(
     user_agent="hke_hiking_route_finder"
 )
 
