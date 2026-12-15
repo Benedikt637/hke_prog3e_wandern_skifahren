@@ -58,7 +58,7 @@ def sort_by_name(
     )
 
 
-def _difficulty_number(
+def difficulty_number(
     route: HikingRoute
 ) -> int | None:
     """Extract the numeric SAC level from values such as T2."""
@@ -77,24 +77,24 @@ def sort_by_difficulty(
     known_routes = [
         route
         for route in routes
-        if _difficulty_number(route) is not None
+        if difficulty_number(route) is not None
     ]
 
     unknown_routes = [
         route
         for route in routes
-        if _difficulty_number(route) is None
+        if difficulty_number(route) is None
     ]
 
     known_routes.sort(
-        key=lambda route: _difficulty_number(route) or 0,
+        key=lambda route: difficulty_number(route) or 0,
         reverse=descending,
     )
 
     return known_routes + unknown_routes
 
 
-def _sort_optional_number(
+def sort_optional_number(
     routes: Sequence[RouteT],
     attribute: str,
     descending: bool,
@@ -125,7 +125,7 @@ def sort_by_distance(
     descending: bool = False
 ) -> list[RouteT]:
     """Sort routes by distance."""
-    return _sort_optional_number(
+    return sort_optional_number(
         routes,
         "distance",
         descending,
@@ -137,7 +137,7 @@ def sort_by_duration(
     descending: bool = False
 ) -> list[RouteT]:
     """Sort routes by duration."""
-    return _sort_optional_number(
+    return sort_optional_number(
         routes,
         "duration",
         descending,
@@ -195,7 +195,7 @@ def filter_by_range(
     filtered_routes = []
 
     for route in routes:
-        difficulty = _difficulty_number(route)
+        difficulty = difficulty_number(route)
 
         if (
             route.distance is None
