@@ -1,7 +1,7 @@
-class Application:
+class ProjectInfo:
     def status(self):
         self.name = "Wander Routen Finder"
-        self.version = "0.2.0"
+        self.version = "0.3.0"
         self.description = "Eine APP zum finden von Wanderrouten in der Umgebung"
         self.developers = ["Simon Trommer", "Benedikt Rosenstetter", "Tobias Reisle", "Luis Wehrmann"]
         self.product_owner = "Benedikt Rosenstetter"
@@ -17,7 +17,7 @@ class Application:
         print(f"Tags: {self.tags}")
         print("======================================================================================")
         print("")
-
+    
 if __name__ == "__main__":
-    app = Application()
+    app = ProjectInfo()
     app.status()

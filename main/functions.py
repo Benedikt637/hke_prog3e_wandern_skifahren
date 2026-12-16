@@ -1,5 +1,3 @@
-"""Business logic for filtering, sorting, and geocoding hiking routes."""
-
 import math
 from functools import lru_cache
 from typing import Sequence, TypeVar
@@ -13,7 +11,7 @@ from main.data import HikingRoute
 
 RouteT = TypeVar("RouteT", bound=HikingRoute)
 
-_geocoder = Nominatim(
+_geocoder : Nominatim = Nominatim(
     user_agent="hke_hiking_route_finder"
 )
 
@@ -259,6 +257,64 @@ def calculate_distance(
     return earth_radius_km * central_angle
 
 
+def filter_routes(
+        data_analysis,
+        distance_range,
+        duration_range,
+        difficulty_range,
+        start_place,
+        start_radius,
+        end_place,
+        end_radius,):
+        filtered_routes = filter_by_range(
+            data_analysis,
+            distance_range[0],
+            distance_range[1],
+            duration_range[0],
+            duration_range[1],
+            difficulty_range[0],
+            difficulty_range[1],
+        )
+
+        start_coordinates = None
+
+        if start_place.strip():
+
+            start_coordinates = get_coordinates(
+                start_place
+            )
+
+            if start_coordinates is None:
+                show_error(
+                    f"Startort '{start_place}' wurde nicht gefunden."
+                )
+                return None
+
+        end_coordinates = None
+
+        if end_place.strip():
+
+            end_coordinates = get_coordinates(
+                end_place
+            )
+
+            if end_coordinates is None:
+                show_error(
+                    f"Endort '{end_place}' wurde nicht gefunden."
+                )
+                return None
+
+        filtered_routes = filter_by_start_and_end(
+            filtered_routes,
+            start_coordinates=start_coordinates,
+            end_coordinates=end_coordinates,
+            start_radius=start_radius,
+            end_radius=end_radius,
+        )
+
+        return filtered_routes
+
+
 def filter_by_start_and_end(
     routes: Sequence[RouteT],
     start_coordinates: Sequence[float] | None = None,
@@ -266,11 +322,8 @@ def filter_by_start_and_end(
     start_radius: float | None = None,
     end_radius: float | None = None,
 ) -> list[RouteT]:
-    """Filter routes by their start and end points.
 
-    A missing location disables the corresponding location filter.
-    Radius values are measured in kilometers.
-    """
+    """ A missing location disables the corresponding location filter. All values in kilometers """
     filtered_routes = []
 
     for route in routes:
@@ -304,3 +357,19 @@ def filter_by_start_and_end(
         filtered_routes.append(route)
 
     return filtered_routes
+
+def get_route_duration(route_data):
+    duration = [
+        route.duration
+        for route in route_data
+        if route.duration is not None
+    ]
+    return duration
+
+def get_route_distance(route_data):
+    distance = [
+        route.distance
+        for route in route_data
+        if route.distance is not None
+    ]
+    return distance

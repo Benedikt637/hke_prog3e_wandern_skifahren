@@ -1,8 +1,8 @@
-'to install: pip install -r requirements.txt'
+# to install: pip install -r requirements.txt
 
-streamlit
-folium
-pandas
-streamlit-aggrid
-streamlit-folium
-geopy
+streamlit>=1.35,<2
+folium>=0.17,<1
+pandas>=2.2,<3
+streamlit-aggrid>=1.0,<2
+streamlit-folium>=0.22,<1
+geopy>=2.4,<3
