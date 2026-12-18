@@ -313,11 +313,11 @@ def show_routes_on_map(
 
 
     for index, route in enumerate(routes):
-        if not route.coordinates:
+        if not route.end_coordinates:
             continue
 
         fm.PolyLine(
-            locations=route.coordinates,
+            locations=route.end_coordinates,
             color=colors[index % len(colors)],
             weight=5,
             opacity=0.8,
@@ -325,12 +325,12 @@ def show_routes_on_map(
         ).add_to(map_object)
 
         fm.Marker(
-            location=route.coordinates[0],
+            location=route.end_coordinates[0],
             tooltip=f"Start: {route.name}",
         ).add_to(map_object)
 
         fm.Marker(
-            location=route.coordinates[-1],
+            location=route.end_coordinates[-1],
             tooltip=f"Ende: {route.name}",
         ).add_to(map_object)
 

@@ -6,3 +6,6 @@ pandas>=2.2,<3
 streamlit-aggrid>=1.0,<2
 streamlit-folium>=0.22,<1
 geopy>=2.4,<3
+
+# Only needed for testing
+coverage>=7.6,<8
