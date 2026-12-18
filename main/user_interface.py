@@ -188,9 +188,7 @@ def show_search_button():
         )
 
 
-def show_route_table(
-    routes: list[main.data.HikingRoute],
-) -> list[main.data.HikingRoute]:
+def show_route_table(routes: list[main.data.HikingRoute],) -> list[main.data.HikingRoute]:
     st.subheader("Gefundene Wanderrouten")
 
     routes_table = [
@@ -206,8 +204,7 @@ def show_route_table(
     ]
 
     dataframe = pd.DataFrame(routes_table)
-
-
+    
     grid_builder = GridOptionsBuilder.from_dataframe(
         dataframe
     )
@@ -362,9 +359,7 @@ def show_info_footer():
 # AI generated function to show a background image in Streamlit
 def show_background_image(image_path):
     with open(image_path, "rb") as image_file:
-        encoded_image = base64.b64encode(
-            image_file.read()
-        ).decode()
+        encoded_image = base64.b64encode(image_file.read()).decode()
 
     st.markdown(
         f"""
@@ -380,7 +375,7 @@ def show_background_image(image_path):
             justify-content: center;
         ">
             <h1 style="
-                color: brown;
+                color: blue;
                 font-size: 125px;
                 text-shadow: 10px 10px 25px black;
             ">

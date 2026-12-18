@@ -4,21 +4,21 @@ baseRadius = "0.5rem"
 showSidebarBorder = true
 
 [theme.light]
-primaryColor = "#2563EB"
-backgroundColor = "#363434"
-secondaryBackgroundColor = "#F1F5F9"
-textColor = "#0F172A"
-borderColor = "#E2E8F0"
+primaryColor = "#0306be"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#c2c2c2"
+textColor = "#000000"
+borderColor = "#000000"
 
 [theme.light.sidebar]
 backgroundColor = "#F8FAFC"
 
 [theme.dark]
-primaryColor = "#0c449e"
-backgroundColor = "#020e30"
-secondaryBackgroundColor = "#919397"
-textColor = "#ffffff"
-borderColor = "#000000"
+primaryColor = "#F5F5F5"
+backgroundColor = "#353535"
+secondaryBackgroundColor = "#f3f3f3"
+textColor = "#00f7ff"
+borderColor = "#ffffff"
 
 [theme.dark.sidebar]
 backgroundColor = "#080B12"
