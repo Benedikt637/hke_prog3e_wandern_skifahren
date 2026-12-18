@@ -44,3 +44,9 @@ Anleitung:
 Notwendige libraries mit "py -m pip install -r requirements.txt" installieren (im Projekt Ordner ausführen)
 App starten mit "streamlit run app.py" (im Projekt Ordner ausführen)
 Hinweise zum Projekt erhalten mit "py project_info.py" (im main Ordner ausführen)
+
+Testing Anleitung:
+Im Hauptordner "coverage run --source=main -m unittest discover" ausführen, somit werden die Unittests ausgeführt und angezeigt wieviele Ok sind.
+Danach "coverage report" ausführen um anzeigen zu lassen wieviel % an Zeilen Code insgesamt getestet wurden.
+
+Falls die Unittests ohne Coverage ausgeführt werden sollen, im Hauptordner "python -m unittest" ausführen.

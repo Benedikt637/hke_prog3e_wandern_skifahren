@@ -99,7 +99,7 @@ class CsvDataReader:
                         start_coordinates=(
                             folium_coordinates[0] if folium_coordinates else []
                         ),
-                        coordinates=folium_coordinates,
+                        end_coordinates=folium_coordinates,
                     )
                 )
 

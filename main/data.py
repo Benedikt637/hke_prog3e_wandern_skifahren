@@ -28,7 +28,7 @@ class HikingRoute:
     distance: float
     # default_factory=list ensures that lists default to empty when no values are passed
     start_coordinates: List[float] = field(default_factory=list)  # [lat, lon]
-    coordinates: List[List[float]] = field(default_factory=list)  # [[lat, lon], ...]
+    end_coordinates: List[List[float]] = field(default_factory=list)  # [[lat, lon], ...]
 
     @property
     def id(self) -> Union[int, str]:
@@ -38,7 +38,7 @@ class HikingRoute:
     # Method that returns the number of coordinate points
     def n_samples(self) -> int:
         """Returns the number of coordinate points."""
-        return len(self.coordinates)
+        return len(self.end_coordinates)
 
 
 # Class DataAnalysis that manages and provides the loaded hiking route data

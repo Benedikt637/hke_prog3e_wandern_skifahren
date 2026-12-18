@@ -188,9 +188,7 @@ def show_search_button():
         )
 
 
-def show_route_table(
-    routes: list[main.data.HikingRoute],
-) -> list[main.data.HikingRoute]:
+def show_route_table(routes: list[main.data.HikingRoute],) -> list[main.data.HikingRoute]:
     st.subheader("Gefundene Wanderrouten")
 
     routes_table = [
@@ -206,8 +204,7 @@ def show_route_table(
     ]
 
     dataframe = pd.DataFrame(routes_table)
-
-
+    
     grid_builder = GridOptionsBuilder.from_dataframe(
         dataframe
     )
@@ -313,11 +310,11 @@ def show_routes_on_map(
 
 
     for index, route in enumerate(routes):
-        if not route.coordinates:
+        if not route.end_coordinates:
             continue
 
         fm.PolyLine(
-            locations=route.coordinates,
+            locations=route.end_coordinates,
             color=colors[index % len(colors)],
             weight=5,
             opacity=0.8,
@@ -325,12 +322,12 @@ def show_routes_on_map(
         ).add_to(map_object)
 
         fm.Marker(
-            location=route.coordinates[0],
+            location=route.end_coordinates[0],
             tooltip=f"Start: {route.name}",
         ).add_to(map_object)
 
         fm.Marker(
-            location=route.coordinates[-1],
+            location=route.end_coordinates[-1],
             tooltip=f"Ende: {route.name}",
         ).add_to(map_object)
 
@@ -362,9 +359,7 @@ def show_info_footer():
 # AI generated function to show a background image in Streamlit
 def show_background_image(image_path):
     with open(image_path, "rb") as image_file:
-        encoded_image = base64.b64encode(
-            image_file.read()
-        ).decode()
+        encoded_image = base64.b64encode(image_file.read()).decode()
 
     st.markdown(
         f"""
@@ -380,7 +375,7 @@ def show_background_image(image_path):
             justify-content: center;
         ">
             <h1 style="
-                color: brown;
+                color: blue;
                 font-size: 125px;
                 text-shadow: 10px 10px 25px black;
             ">

@@ -77,7 +77,7 @@ class JsonDataReader:
                     props.get("distanz_km", props.get("laenge", props.get("laenge_km", 0.0)))
                 ),
                 start_coordinates=start_coord,
-                coordinates=folium_coords
+                end_coordinates=folium_coords
             )
             # The created route is appended to the list of routes
             routes.append(route)
