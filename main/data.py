@@ -1,120 +1,122 @@
-from pathlib import Path
+"""Data models and analysis for hiking routes."""
+
 from dataclasses import dataclass, field
-from typing import List, Union, Protocol, Dict, Sequence
+from pathlib import Path
+from typing import Dict, List, Protocol, Sequence, Union
 
 from .readers.CsvDataReader import CsvDataReader
 from .readers.JsonDataReader import JsonDataReader
 
-
+DATA_SOURCE_DIR = Path(__file__).resolve().parent / "datasources"
 DEFAULT_DATA_PATHS = (
-    Path(__file__).resolve().parent / "datasources" / "Wanderwege.json",
-    Path(__file__).resolve().parent / "datasources" / "wanderrouten_tannheimer_tal.csv",
+    DATA_SOURCE_DIR / "Wanderwege.json",
+    DATA_SOURCE_DIR / "wanderrouten_tannheimer_tal.csv",
 )
 
-# Duck-typing interface for readers: any class implementing read(file) fits without inheritance
+
+# Readers are compatible by implementing read().
 class RouteReader(Protocol):
-    def read(self, file) -> List["HikingRoute"]:
+    """Interface implemented by supported route readers."""
+
+    def read(self, file: Union[str, Path]) -> List["HikingRoute"]:
+        """Read routes from a file."""
         ...
 
 
-# Creates a data class HikingRoute that stores the desired properties of a hiking route
 @dataclass
 class HikingRoute:
+    """Store the details and coordinates of a hiking route."""
+
     route_id: Union[int, str]
     name: str
     region: str
     difficulty: str
     duration: float
     distance: float
-    # default_factory=list ensures that lists default to empty when no values are passed
-    start_coordinates: List[float] = field(default_factory=list)  # [lat, lon]
-    end_coordinates: List[List[float]] = field(default_factory=list)  # [[lat, lon], ...]
+    start_coordinates: List[float] = field(default_factory=list)
+    end_coordinates: List[List[float]] = field(default_factory=list)
 
     @property
     def id(self) -> Union[int, str]:
         """Return the route identifier."""
         return self.route_id
-    
-    # Method that returns the number of coordinate points
+
     def n_samples(self) -> int:
-        """Returns the number of coordinate points."""
+        """Return the number of coordinate points."""
         return len(self.end_coordinates)
 
 
-# Class DataAnalysis that manages and provides the loaded hiking route data
 class DataAnalysis:
-    # Available readers by file extension (any object implementing read(file) can be added)
+    """Load route data from supported files and expose the loaded routes."""
+
     readers: Dict[str, RouteReader] = {
         ".csv": CsvDataReader(),
         ".json": JsonDataReader(),
     }
 
-    # Delegates normalization and validation directly to the data setter
-    def __init__(self, data: Union[HikingRoute, List[HikingRoute]]):
+    def __init__(
+        self,
+        data: Union[HikingRoute, Sequence[HikingRoute]],
+    ) -> None:
+        """Create an analysis object from one route or a sequence of routes."""
         self.data = data
 
-    # Attribute property for read access to the route list and encapsulation of _data
     @property
     def data(self) -> List[HikingRoute]:
+        """Return the loaded routes."""
         return self._data
 
-    # Setter for the data that ensures at least one route is passed
     @data.setter
-    def data(self, value: Union[HikingRoute, List[HikingRoute]]) -> None:
-        # If value is a list, it is used directly
-        if isinstance(value, list):
-            items = value
-        # If value is a tuple, it is converted into a list
-        elif isinstance(value, tuple):
-            items = list(value)
-        # If value is a single HikingRoute instance, it is converted into a list
-        else:
+    def data(self, value: Union[HikingRoute, Sequence[HikingRoute]]) -> None:
+        """Replace the routes, rejecting an empty collection."""
+        if isinstance(value, HikingRoute):
             items = [value]
+        else:
+            items = list(value)
 
-        # Prevents empty route lists
         if not items:
             raise ValueError("At least one route must be provided.")
 
-        # Stores the data in the private attribute _data
         self._data = items
 
-    # Class method that creates a Datenauswertung instance from a file
     @classmethod
-    def from_file(cls, file):
-        """Create an analysis instance from one supported data file."""
+    def _reader_for(cls, file: Union[str, Path]) -> RouteReader:
+        """Return the reader registered for a file's extension."""
         suffix = Path(file).suffix.lower()
-        # EAFP: fetch reader directly from readers and catch KeyError explicitly
         try:
-            reader = cls.readers[suffix]
-        except KeyError:
-            raise ValueError(f"No reader registered for format '{suffix}'.")
-
-        # Keep read(file) outside the try block so errors while reading are not masked
-        return cls(reader.read(file))
+            return cls.readers[suffix]
+        except KeyError as exc:
+            message = f"No reader registered for format '{suffix}'."
+            raise ValueError(message) from exc
 
     @classmethod
-    def from_files(cls, files: Sequence[Union[str, Path]]):
+    def from_file(cls, file: Union[str, Path]) -> "DataAnalysis":
+        """Create an analysis instance from one supported data file."""
+        return cls(cls._reader_for(file).read(file))
+
+    @classmethod
+    def from_files(cls, files: Sequence[Union[str, Path]]) -> "DataAnalysis":
         """Combine routes loaded from multiple supported data files."""
-        routes = []
+        routes: List[HikingRoute] = []
         for file in files:
             suffix = Path(file).suffix.lower()
             try:
                 reader = cls.readers[suffix]
             except KeyError:
-                raise ValueError(f"No reader registered for format '{suffix}'.")
+                message = f"No reader registered for format '{suffix}'."
+                raise ValueError(message)
             routes.extend(reader.read(file))
 
         return cls(routes)
 
-    # Returns a brief status message about the number of loaded routes
-    def status(self):
+    def status(self) -> str:
+        """Return a brief summary of the loaded routes."""
         return f"{len(self.data)} routes loaded"
 
 
-# Only executed when data.py is run directly, not when imported by app.py
 if __name__ == "__main__":
     auswertung = DataAnalysis.from_files(DEFAULT_DATA_PATHS)
     print(auswertung.status())
 
-# Keep the previous class name available for compatibility.
+# Preserve the previous public name for compatibility.
 HikingData = HikingRoute
