@@ -10,8 +10,7 @@ import main
 from main.project_info_footer import FOOTER_HTML
 
 
-
-def configure_page():
+def configure_page(analysis: main.data.DataAnalysis) -> None:
     st.set_page_config(
         page_title="Wander Routen Finder",
         layout="wide",
@@ -24,11 +23,11 @@ def configure_page():
     with column_left:
         st.write("") # Space in UI for better layout 
         distance_range = show_distance_filter(
-        main.functions.get_route_distance(data_analysis.data)
-    )
+            main.functions.get_route_distance(analysis.data)
+        )
 
         duration_range = show_duration_filter(
-            main.functions.get_route_duration(data_analysis.data)
+            main.functions.get_route_duration(analysis.data)
         )
         with st.expander("Weitere Filter"):
              difficulty_range = show_difficulty_filter()
@@ -40,7 +39,7 @@ def configure_page():
         st.write("") # Space in UI for better layout 
 
         filtered_routes = main.functions.filter_routes(
-                data_analysis.data,
+                analysis.data,
                 distance_range,
                 duration_range,
                 difficulty_range,
@@ -49,6 +48,9 @@ def configure_page():
                 end_place,
                 end_radius,
             )
+
+        if filtered_routes is None:
+            filtered_routes = []
     
         # Karte mit den ausgewählten Routen anzeigen
         selected_routes = show_route_table(filtered_routes)
@@ -294,6 +296,27 @@ def create_map() -> fm.Map:
     )
 
 
+def _get_routes_map_center(
+    routes: list[main.data.HikingRoute],
+) -> tuple[float, float] | None:
+    """Return the midpoint of the selected routes' combined bounds."""
+    coordinates = [
+        point
+        for route in routes
+        for point in route.end_coordinates
+        if len(point) >= 2
+    ]
+    if not coordinates:
+        return None
+
+    latitudes = [point[0] for point in coordinates]
+    longitudes = [point[1] for point in coordinates]
+    return (
+        (min(latitudes) + max(latitudes)) / 2,
+        (min(longitudes) + max(longitudes)) / 2,
+    )
+
+
 def show_routes_on_map(
     map_object: fm.Map,
     routes: list[main.data.HikingRoute],
@@ -336,6 +359,7 @@ def show_routes_on_map(
         width=None,
         height=450,
         use_container_width=True,
+        center=_get_routes_map_center(routes),
     )
 
 
@@ -346,7 +370,7 @@ def show_results(selected_routes):
         show_selected_routes(selected_routes)
 
     with column2:
-        show_routes_on_map(selected_routes)
+        show_routes_on_map(create_map(), selected_routes)
 
 
 def show_info_footer():
