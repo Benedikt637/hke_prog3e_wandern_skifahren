@@ -6,24 +6,25 @@ class Application:
     def __init__(self) -> None:
         self.data_analysis: data.DataAnalysis | None = None
 
-    def load_data(self) -> None:
-        self.data_analysis = data.DataAnalysis.from_files(
+    def load_data(self) -> data.DataAnalysis:
+        analysis = data.DataAnalysis.from_files(
             data.DEFAULT_DATA_PATHS
         )
+        self.data_analysis = analysis
+        return analysis
 
     def run(self) -> None:
-        self.load_data()
-        user_interface.data_analysis = self.data_analysis
+        analysis = self.load_data()
 
         st.session_state["route_distances"] = ( 
-            functions.get_route_distance(self.data_analysis.data)
+            functions.get_route_distance(analysis.data)
         )
 
         st.session_state["route_durations"] = (
-            functions.get_route_duration(self.data_analysis.data)
+            functions.get_route_duration(analysis.data)
         )
 
-        user_interface.configure_page()
+        user_interface.configure_page(analysis)
        
 if __name__ == "__main__":
     Application().run()
