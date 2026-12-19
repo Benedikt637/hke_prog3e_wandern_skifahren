@@ -1,5 +1,3 @@
-"""Read hiking route data from JSON and GeoJSON files."""
-
 import json
 from pathlib import Path
 from typing import TYPE_CHECKING, List, Union

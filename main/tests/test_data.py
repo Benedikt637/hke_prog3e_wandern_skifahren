@@ -9,15 +9,15 @@ from main.data import HikingRoute, DataAnalysis
 
 
 class TestHikingRoute(unittest.TestCase):
-    def setUp(self):
+    def setUp(self) -> None:
         self.route = HikingRoute(
             1, "Bergwanderung", "Bayern", "T2", 4.5, 12.3
         )
 
-    def test_route_id(self):
+    def test_route_id(self) -> None:
         self.assertEqual(self.route.id, 1)
 
-    def test_route_samples(self):
+    def test_route_samples(self) -> None:
         self.route.end_coordinates = [[47.2, 10.5], [47.3, 10.6]]
 
         self.assertEqual(self.route.n_samples(), 2)
@@ -25,18 +25,18 @@ class TestHikingRoute(unittest.TestCase):
 
 
 class TestDataAnalysis(unittest.TestCase):
-    def setUp(self):
+    def setUp(self) -> None:
         self.route = HikingRoute(
             1, "Bergwanderung", "Bayern", "T2", 4.5, 12.3
         )
 
-    def test_single_route(self):
+    def test_single_route(self) -> None:
         analysis = DataAnalysis(self.route)
 
         self.assertEqual(len(analysis.data), 1)
         self.assertEqual(analysis.data[0].name, "Bergwanderung")
 
-    def test_multiple_routes(self):
+    def test_multiple_routes(self) -> None:
         routes = [
             self.route,
             HikingRoute(2, "Route B", "Bayern", "T3", 3, 8)
@@ -46,22 +46,22 @@ class TestDataAnalysis(unittest.TestCase):
 
         self.assertEqual(len(analysis.data), 2)
 
-    def test_tuple_routes(self):
+    def test_tuple_routes(self) -> None:
         analysis = DataAnalysis((self.route,))
 
         self.assertIsInstance(analysis.data, list)
         self.assertEqual(len(analysis.data), 1)
 
-    def test_empty_routes(self):
+    def test_empty_routes(self) -> None:
         with self.assertRaises(ValueError):
             DataAnalysis([])
 
-    def test_status(self):
+    def test_status(self) -> None:
         analysis = DataAnalysis(self.route)
 
         self.assertEqual(analysis.status(), "1 routes loaded")
 
-    def test_data_setter(self):
+    def test_data_setter(self) -> None:
         analysis = DataAnalysis(self.route)
 
         new_route = HikingRoute(2, "Route B", "Bayern", "T3", 3, 8)
@@ -71,18 +71,18 @@ class TestDataAnalysis(unittest.TestCase):
 
 
 class TestDataAnalysisFiles(unittest.TestCase):
-    def setUp(self):
+    def setUp(self) -> None:
         self.folder = Path(tempfile.mkdtemp())
 
-    def tearDown(self):
+    def tearDown(self) -> None:
         shutil.rmtree(self.folder)
 
-    def create_file(self, name, data):
+    def create_file(self, name, data) -> None:
         file = self.folder / name
         file.write_text(json.dumps(data))
         return file
 
-    def test_from_file(self):
+    def test_from_file(self) -> None:
         data = {
             "id": 1,
             "name": "Bergwanderung",
@@ -98,7 +98,7 @@ class TestDataAnalysisFiles(unittest.TestCase):
         self.assertEqual(len(analysis.data), 1)
         self.assertEqual(analysis.data[0].name, "Bergwanderung")
 
-    def test_from_files(self):
+    def test_from_files(self) -> None:
         data1 = {
             "id": 1,
             "name": "Route A",
@@ -126,25 +126,25 @@ class TestDataAnalysisFiles(unittest.TestCase):
         self.assertEqual(analysis.data[0].name, "Route A")
         self.assertEqual(analysis.data[1].name, "Route B")
 
-    def test_unsupported_file_format(self):
+    def test_unsupported_file_format(self) -> None:
         file = self.folder / "route.txt"
 
         with self.assertRaises(ValueError):
             DataAnalysis.from_file(file)
 
-    def test_unsupported_format_in_from_files(self):
+    def test_unsupported_format_in_from_files(self) -> None:
         file = self.folder / "route.txt"
 
         with self.assertRaises(ValueError):
             DataAnalysis.from_files([file])
 
-    def test_invalid_json_file(self):
+    def test_invalid_json_file(self) -> None:
         file = self.folder / "invalid.json"
         file.write_text("{invalid}")
 
         with self.assertRaises(json.JSONDecodeError):
             DataAnalysis.from_file(file)
 
-    def test_empty_files_list(self):
+    def test_empty_files_list(self) -> None:
         with self.assertRaises(ValueError):
             DataAnalysis.from_files([])

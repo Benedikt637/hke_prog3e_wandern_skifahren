@@ -1,5 +1,3 @@
-"""Read hiking route data from CSV files."""
-
 import csv
 import json
 from pathlib import Path
