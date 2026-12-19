@@ -1,6 +1,9 @@
+"""Read hiking route data from CSV files."""
+
 import csv
 import json
-from typing import TYPE_CHECKING, List
+from pathlib import Path
+from typing import TYPE_CHECKING, List, Union
 
 from .JsonDataReader import _parse_float
 
@@ -9,14 +12,17 @@ if TYPE_CHECKING:
 
 
 class CsvDataReader:
+    """Parse CSV rows into hiking routes."""
+
     file_format = ".csv"
 
-    def read(self, file) -> List["HikingRoute"]:
+    def read(self, file: Union[str, Path]) -> List["HikingRoute"]:
+        """Read hiking routes from a CSV file."""
         from main.data import HikingRoute
 
         with open(file, "r", encoding="utf-8-sig", newline="") as csv_file:
             rows = csv.DictReader(csv_file)
-            routes = []
+            routes: List[HikingRoute] = []
 
             for row in rows:
                 properties = {
@@ -38,13 +44,11 @@ class CsvDataReader:
 
                 raw_coordinates = properties.get("coordinates")
                 if raw_coordinates:
-                    decoded_coordinates = json.loads(raw_coordinates)
-                    if isinstance(decoded_coordinates, dict):
-                        raw_coordinates = decoded_coordinates.get(
-                            "coordinates", []
-                        )
+                    decoded = json.loads(raw_coordinates)
+                    if isinstance(decoded, dict):
+                        raw_coordinates = decoded.get("coordinates", [])
                     else:
-                        raw_coordinates = decoded_coordinates
+                        raw_coordinates = decoded
                 else:
                     raw_coordinates = []
 
