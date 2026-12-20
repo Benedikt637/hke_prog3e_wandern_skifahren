@@ -1,3 +1,5 @@
+Sprintdokumentation:
+
 Sprint 1:
 
   Aufgabenverteilung:
@@ -5,6 +7,13 @@ Sprint 1:
     ->Luis: Datenbank mit Wanderrouten die ins Projekt eingebunden werden kann herraussuchen
     ->Bene: Für alle Aufgaben Backlogs erstellen und Informationen zu den Tasks einbinden
     ->Alle: Alle Backlogs mit Priorität abschließen
+  
+  Sprint Review:
+    -Alle Mittglieder haben sich mit den Grundlagen bekannt gemacht und pushen und pullen getestet
+    -Aufgrund des wunsches nach besserer Kommunikation wurde eine Whats App Gruppe für das Projekt erstellt
+    -Backlogs zu den aktuellen Aufgaben wurden erstellt und wichtige Infarmationen in die README integriert (Definition of done, Ziel des Projekts und Epics)
+    -Wir haben uns entschieden die Rollenverteilung in der Gruppe beizubehalten
+    -Eine Datenbank wurde gefunden muss aber noch auf Verwendbarkeit geprüft werden
 
 Sprint 2:
 
@@ -19,6 +28,12 @@ Sprint 2:
       -Ich habe 3 Backlogs erstellt die den Aufgaben dieses Sprints entsprechen
         -> Bitte jeder eins von den Backlogs auswählen welches ihm gefällt und darunter kommentieren "Ich mach das"
 
+  Sprint Review:
+    -Erste Grundstrucktur der Website wurde erstellt
+    -Wir haben uns auf einen Groben Fahrplan zum Thema Codequalität geeinigt (siehe Sprint 3 Ziele)
+    -Wanderwege json Datei wurde hizugefüht
+    -Grobe Strucktur des Projektaufbaus wurde angepasst/verbessert
+
 Sprint 3:
 
   Aufgabenverteilung:
@@ -31,6 +46,12 @@ Sprint 3:
       -Schwierigkeitsfilter
     ->Bene:
       -Webdesign-Vorlage via Paint
+
+  Sprint Review:
+    -Code wurde mit Fokus auf Objektorientierung umstrukturiert
+    -Frontend wurde erheblich verbessert (alle notwendigen Grundfunktionen vorhanden)
+    -Erste Schritte Richtung Codequalität wurden getroffen
+    -Es wurde eine Allgemeine Designvorlage erstellt nach der das Frontend in den kommenden Sprints angepasst werden kann
 
 Sprint 4:
 
@@ -46,3 +67,13 @@ Sprint 4:
       -Codequalität verbessern
       -Debugging und Fehlersuche
       -Frontend nach Designziele anpassen
+
+  Sprint Review:
+    -Ducktyping wurde versucht hat jedoch keine wirkliche Anwendungsmöglichkeit
+    -Startanleitung wurde erstellt bis jetzt wurde sie jedoch noch nicht getestet und deshalb in sprint 5 mitgenommen
+    -Designziele wurden ergäntzt und mit dem Team besprochen weitere Ziele wurden gemeinsam beschlossen und integriert
+    -Klassenarchitektur in diesem Sprint nicht geschafft wird in Sprint 5 mitgenommen
+    -Code ist nun Vollständig auf Englisch
+    -Codequalität wurde Gröstenteils erledigt wird aber noch mal komplett reviewt Aufteilung der Code teile auf die Mittglieder wurde während des Reviews besprochen
+    -Debugging wurde Mitgenommen in Sprint 5 (kann erst abgeschlossen werden wenn Code finaliesiert ist)
+    -Frontend verbessern wurde noch ein mal mitgenommen Designziele wurden ja schließlich nochmal überarbeitet
