@@ -11,27 +11,27 @@ from main.functions import get_coordinates, get_route_difficulty_number, get_rou
 
 class TestGetCoordinates(unittest.TestCase):
     # Setup and teardown not needed, because no files are created
-    def test_empty_place(self):
+    def test_empty_place(self) -> None:
         self.assertIsNone(get_coordinates(""))
 
-    def test_whitespace_place(self):
+    def test_whitespace_place(self) -> None:
         self.assertIsNone(get_coordinates("   "))
 
-    def test_kempten_name(self):
+    def test_kempten_name(self) -> None:
         result = get_coordinates("Kempten")
 
         self.assertIsNotNone(result)
         self.assertIsInstance(result, tuple)
         self.assertEqual(len(result), 2)
     
-    def test_kempten_plz(self):
+    def test_kempten_plz(self) -> None:
         result = get_coordinates("87435")
 
         self.assertIsNotNone(result)
         self.assertIsInstance(result, tuple)
         self.assertEqual(len(result), 2)
     
-    def test_non_existent_place(self):
+    def test_non_existent_place(self) -> None:
         result = get_coordinates("ThisPlaceDoesNotExist12345")
         self.assertIsNone(result)
 
@@ -42,7 +42,7 @@ class TestGetCoordinates(unittest.TestCase):
 
 
         
-def create_test_data():
+def create_test_data() -> None:
     return [
         HikingRoute(1, "Wanderung Eins", "Bayern", "T5", 2, 13),
         HikingRoute(2, "Wanderung Zwei", "Bayern", "T4", 4, 1),
@@ -53,39 +53,39 @@ def create_test_data():
 
 
 class TestGetDifficulty(unittest.TestCase):
-    def setUp(self):
+    def setUp(self) -> None:
         self.routes = create_test_data()
 
-    def test_get_correct_difficulty_number(self):
+    def test_get_correct_difficulty_number(self) -> None:
         test_result = get_route_difficulty_number(self.routes [0])
         self.assertEqual(test_result, 5)
 
-    def test_get_incorrect_difficulty_number(self):
+    def test_get_incorrect_difficulty_number(self) -> None:
         test_result = get_route_difficulty_number(self.routes [1])
         self.assertNotEqual(test_result, 2)
         
 
 class TestGetDuration(unittest.TestCase):
-    def setUp(self):
+    def setUp(self) -> None:
         self.routes = create_test_data()
 
-    def test_get_correct_route_duration(self):
+    def test_get_correct_route_duration(self) -> None:
         test_result = get_route_duration(self.routes)
         self.assertEqual(test_result, [2, 4, 6, 5, 7])
 
-    def test_get_incorrect_route_duration(self):
+    def test_get_incorrect_route_duration(self) -> None:
         test_result = get_route_duration(self.routes)
         self.assertNotEqual(test_result, [1, 2, 3, 4, 5])
 
 
 class TestGetDistance(unittest.TestCase):
-    def setUp(self):
+    def setUp(self) -> None:
         self.routes = create_test_data()
 
-    def test_get_correct_route_distance(self):
+    def test_get_correct_route_distance(self) -> None:
         test_result = get_route_distance(self.routes)
         self.assertEqual(test_result, [13, 1, 11, 9, 8])
 
-    def test_get_incorrect_route_distance(self):
+    def test_get_incorrect_route_distance(self) -> None:
         test_result = get_route_distance(self.routes)
         self.assertNotEqual(test_result, [-1, 2, 3, 4, 5])

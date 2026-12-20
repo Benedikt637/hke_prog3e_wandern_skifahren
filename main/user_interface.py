@@ -71,31 +71,31 @@ def get_filtered_routes() -> list[main.data.HikingRoute]:
     return st.session_state.get("filtered_routes", [])
 
 
-def save_filtered_routes(routes):
+def save_filtered_routes(routes) -> None:
     st.session_state["filtered_routes"] = routes
 
 
-def show_error(message):
+def show_error(message) -> None:
     st.error(message)
 
 
-def show_warning(message):
+def show_warning(message) -> None:
     st.warning(message)
 
 
-def show_info(message):
+def show_info(message) -> None:
     st.info(message)
 
 
-def show_success(message):
+def show_success(message) -> None:
     st.success(message)
 
 
-def show_divider():
+def show_divider() -> None:
     st.divider()
 
 
-def show_distance_filter(distances):
+def show_distance_filter(distances) -> tuple[float, float]:
     max_distance = math.ceil(max(distances) * 2) / 2
 
     st.markdown("**Weglänge (km)**")
@@ -112,7 +112,7 @@ def show_distance_filter(distances):
     return distance_range
 
 
-def show_duration_filter(durations):
+def show_duration_filter(durations) -> tuple[float, float]:
     max_duration = math.ceil(max(durations) * 2) / 2
 
     st.markdown("**Dauer (Stunden)**")
@@ -129,7 +129,7 @@ def show_duration_filter(durations):
     return duration_range
 
 
-def show_difficulty_filter():
+def show_difficulty_filter() -> tuple[float, float]:
     st.markdown("**Schwierigkeitsgrad (SAC)**")
 
     difficulty_range = st.slider(
@@ -144,7 +144,7 @@ def show_difficulty_filter():
     return difficulty_range
 
 
-def show_start_filter():
+def show_start_filter() -> tuple[str, int]:
     st.markdown("**Startpunkt**")
 
     start_place = st.text_input(
@@ -163,7 +163,7 @@ def show_start_filter():
     return start_place, start_radius
 
 
-def show_end_filter():
+def show_end_filter() -> tuple[str, int]:
     st.markdown("**Endpunkt**")
 
     end_place = st.text_input(
@@ -182,7 +182,7 @@ def show_end_filter():
     return end_place, end_radius
 
 
-def show_search_button():
+def show_search_button() -> None:
     return st.button(
         "Wanderrouten suchen",
         type="primary",
@@ -262,7 +262,7 @@ def show_route_table(routes: list[main.data.HikingRoute],) -> list[main.data.Hik
     ]
 
 
-def show_selected_routes(selected_routes):
+def show_selected_routes(selected_routes) -> None:
     st.subheader("Ausgewählte Routen")
 
     if not selected_routes:
@@ -296,9 +296,7 @@ def create_map() -> fm.Map:
     )
 
 
-def _get_routes_map_center(
-    routes: list[main.data.HikingRoute],
-) -> tuple[float, float] | None:
+def _get_routes_map_center(routes: list[main.data.HikingRoute],) -> tuple[float, float] | None:
     """Return the midpoint of the selected routes' combined bounds."""
     coordinates = [
         point
@@ -317,10 +315,7 @@ def _get_routes_map_center(
     )
 
 
-def show_routes_on_map(
-    map_object: fm.Map,
-    routes: list[main.data.HikingRoute],
-) -> None:
+def show_routes_on_map(map_object: fm.Map,routes: list[main.data.HikingRoute],) -> None:
 
     colors = [
         "blue",
@@ -363,7 +358,7 @@ def show_routes_on_map(
     )
 
 
-def show_results(selected_routes):
+def show_results(selected_routes) -> None:
     column1, column2 = st.columns([1, 3])
 
     with column1:
@@ -373,7 +368,7 @@ def show_results(selected_routes):
         show_routes_on_map(create_map(), selected_routes)
 
 
-def show_info_footer():
+def show_info_footer() -> None:
     st.markdown(
         FOOTER_HTML,
         unsafe_allow_html=True,
@@ -381,7 +376,7 @@ def show_info_footer():
 
 
 # AI generated function to show a background image in Streamlit
-def show_background_image(image_path):
+def show_background_image(image_path) -> None:
     with open(image_path, "rb") as image_file:
         encoded_image = base64.b64encode(image_file.read()).decode()
 
@@ -399,7 +394,7 @@ def show_background_image(image_path):
             justify-content: center;
         ">
             <h1 style="
-                color: blue;
+                color: grey;
                 font-size: 125px;
                 text-shadow: 10px 10px 25px black;
             ">

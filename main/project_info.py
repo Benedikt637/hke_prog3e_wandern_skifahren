@@ -1,11 +1,11 @@
 class ProjectInfo:
     def status(self):
         self.name = "Wander Routen Finder"
-        self.version = "0.5.0"
+        self.version = "0.6.0"
         self.description = "Eine APP zum finden von Wanderrouten in der Umgebung"
         self.developers = ["Simon Trommer", "Benedikt Rosenstetter", "Tobias Reisle", "Luis Wehrmann"]
         self.product_owner = "Benedikt Rosenstetter"
-        self.tags = ["streamlit", "folium", "geolocation", "pandas", "geopandas"]
+        self.tags = ["streamlit", "folium", "pandas", "geopandas", "streamlit-folium", "geopy", "st_aggrid"]
 
         print("")
         print("======================================================================================")
