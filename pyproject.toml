@@ -1,0 +1,16 @@
+[tool.black]
+line-length = 120
+
+[tool.isort]
+profile = "black"
+line_length = 120
+
+[tool.pylint.main]
+fail-under = 7
+recursive = true
+
+[tool.pylint.format]
+max-line-length = 120
+
+[tool.pyright]
+typeCheckingMode = "basic"

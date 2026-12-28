@@ -61,9 +61,7 @@ class JsonDataReader:
                 route_id=props.get("id", props.get("route_id", -1)),
                 name=props.get("name", "Unknown Route"),
                 region=region,
-                difficulty=props.get(
-                    "sac_skala", props.get("schwierigkeit", "Unknown")
-                ),
+                difficulty=props.get("sac_skala", props.get("schwierigkeit", "Unknown")),
                 duration=_parse_float(
                     props.get(
                         "dauer_stunden",

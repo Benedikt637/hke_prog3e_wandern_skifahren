@@ -1,10 +1,11 @@
+import base64  # for picture import
 import math
+
 import folium as fm
 import pandas as pd
 import streamlit as st
 from st_aggrid import AgGrid, GridOptionsBuilder, JsCode
 from streamlit_folium import st_folium
-import base64 # for picture import
 
 import main
 from main.project_info_footer import FOOTER_HTML
@@ -21,50 +22,40 @@ def configure_page(analysis: main.data.DataAnalysis) -> None:
     column_left, column_right = st.columns([1, 3])
 
     with column_left:
-        st.write("") # Space in UI for better layout 
-        distance_range = show_distance_filter(
-            main.functions.get_route_distance(analysis.data)
-        )
+        st.write("")  # Space in UI for better layout
+        distance_range = show_distance_filter(main.functions.get_route_distance(analysis.data))
 
-        duration_range = show_duration_filter(
-            main.functions.get_route_duration(analysis.data)
-        )
+        duration_range = show_duration_filter(main.functions.get_route_duration(analysis.data))
         with st.expander("Weitere Filter"):
-             difficulty_range = show_difficulty_filter()
-             start_place, start_radius = show_start_filter()
-             end_place, end_radius = show_end_filter()
-
+            difficulty_range = show_difficulty_filter()
+            start_place, start_radius = show_start_filter()
+            end_place, end_radius = show_end_filter()
 
     with column_right:
-        st.write("") # Space in UI for better layout 
+        st.write("")  # Space in UI for better layout
 
         filtered_routes = main.functions.filter_routes(
-                analysis.data,
-                distance_range,
-                duration_range,
-                difficulty_range,
-                start_place,
-                start_radius,
-                end_place,
-                end_radius,
-            )
+            analysis.data,
+            distance_range,
+            duration_range,
+            difficulty_range,
+            start_place,
+            start_radius,
+            end_place,
+            end_radius,
+        )
 
         if filtered_routes is None:
             filtered_routes = []
-    
+
         # Karte mit den ausgewählten Routen anzeigen
         selected_routes = show_route_table(filtered_routes)
 
         map_object = create_map()
 
-        show_routes_on_map(
-            map_object,
-            selected_routes
-        )
+        show_routes_on_map(map_object, selected_routes)
 
     show_info_footer()
-        
-
 
 
 def get_filtered_routes() -> list[main.data.HikingRoute]:
@@ -187,10 +178,12 @@ def show_search_button() -> None:
         "Wanderrouten suchen",
         type="primary",
         key="search_hiking_routes",
-        )
+    )
 
 
-def show_route_table(routes: list[main.data.HikingRoute],) -> list[main.data.HikingRoute]:
+def show_route_table(
+    routes: list[main.data.HikingRoute],
+) -> list[main.data.HikingRoute]:
     st.subheader("Gefundene Wanderrouten")
 
     routes_table = [
@@ -206,10 +199,8 @@ def show_route_table(routes: list[main.data.HikingRoute],) -> list[main.data.Hik
     ]
 
     dataframe = pd.DataFrame(routes_table)
-    
-    grid_builder = GridOptionsBuilder.from_dataframe(
-        dataframe
-    )
+
+    grid_builder = GridOptionsBuilder.from_dataframe(dataframe)
 
     grid_builder.configure_selection(
         selection_mode="multiple",
@@ -224,9 +215,7 @@ def show_route_table(routes: list[main.data.HikingRoute],) -> list[main.data.Hik
         """
     )
 
-    grid_builder.configure_grid_options(
-        onRowDoubleClicked=double_click_handler
-    )
+    grid_builder.configure_grid_options(onRowDoubleClicked=double_click_handler)
 
     table_result = AgGrid(
         dataframe,
@@ -249,17 +238,9 @@ def show_route_table(routes: list[main.data.HikingRoute],) -> list[main.data.Hik
     if not selected_rows:
         return []
 
-    selected_ids = [
-        row["ID"]
-        for row in selected_rows
-        if isinstance(row, dict) and "ID" in row
-    ]
+    selected_ids = [row["ID"] for row in selected_rows if isinstance(row, dict) and "ID" in row]
 
-    return [
-        route
-        for route in routes
-        if route.id in selected_ids
-    ]
+    return [route for route in routes if route.id in selected_ids]
 
 
 def show_selected_routes(selected_routes) -> None:
@@ -267,9 +248,7 @@ def show_selected_routes(selected_routes) -> None:
 
     if not selected_routes:
 
-        st.info(
-            "Wähle Routen aus, um sie auf der Karte anzuzeigen."
-        )
+        st.info("Wähle Routen aus, um sie auf der Karte anzuzeigen.")
         return
 
     for route in selected_routes:
@@ -277,15 +256,11 @@ def show_selected_routes(selected_routes) -> None:
 
             st.write(f"**Region:** {route.region}")
 
-            st.write(
-                f"**Schwierigkeit:** {route.difficulty}"
-            )
+            st.write(f"**Schwierigkeit:** {route.difficulty}")
 
             st.write(f"**Länge:** {route.distance} km")
 
-            st.write(
-                f"**Dauer:** {route.duration} Stunden"
-            )
+            st.write(f"**Dauer:** {route.duration} Stunden")
 
 
 def create_map() -> fm.Map:
@@ -296,14 +271,11 @@ def create_map() -> fm.Map:
     )
 
 
-def _get_routes_map_center(routes: list[main.data.HikingRoute],) -> tuple[float, float] | None:
+def _get_routes_map_center(
+    routes: list[main.data.HikingRoute],
+) -> tuple[float, float] | None:
     """Return the midpoint of the selected routes' combined bounds."""
-    coordinates = [
-        point
-        for route in routes
-        for point in route.end_coordinates
-        if len(point) >= 2
-    ]
+    coordinates = [point for route in routes for point in route.end_coordinates if len(point) >= 2]
     if not coordinates:
         return None
 
@@ -315,7 +287,10 @@ def _get_routes_map_center(routes: list[main.data.HikingRoute],) -> tuple[float,
     )
 
 
-def show_routes_on_map(map_object: fm.Map,routes: list[main.data.HikingRoute],) -> None:
+def show_routes_on_map(
+    map_object: fm.Map,
+    routes: list[main.data.HikingRoute],
+) -> None:
 
     colors = [
         "blue",
@@ -325,7 +300,6 @@ def show_routes_on_map(map_object: fm.Map,routes: list[main.data.HikingRoute],) 
         "orange",
         "darkred",
     ]
-
 
     for index, route in enumerate(routes):
         if not route.end_coordinates:
@@ -402,5 +376,5 @@ def show_background_image(image_path) -> None:
             </h1>
         </div>
         """,
-        unsafe_allow_html=True
+        unsafe_allow_html=True,
     )

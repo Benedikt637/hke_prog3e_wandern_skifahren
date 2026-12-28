@@ -1,12 +1,12 @@
-import unittest
 import json
-import tempfile
 import shutil
+import tempfile
+import unittest
 from pathlib import Path
 
 from main.data import HikingRoute
+from main.functions import get_coordinates, get_route_difficulty_number, get_route_distance, get_route_duration
 from main.readers.JsonDataReader import JsonDataReader
-from main.functions import get_coordinates, get_route_difficulty_number, get_route_duration, get_route_distance
 
 
 class TestGetCoordinates(unittest.TestCase):
@@ -23,25 +23,24 @@ class TestGetCoordinates(unittest.TestCase):
         self.assertIsNotNone(result)
         self.assertIsInstance(result, tuple)
         self.assertEqual(len(result), 2)
-    
+
     def test_kempten_plz(self) -> None:
         result = get_coordinates("87435")
 
         self.assertIsNotNone(result)
         self.assertIsInstance(result, tuple)
         self.assertEqual(len(result), 2)
-    
+
     def test_non_existent_place(self) -> None:
         result = get_coordinates("ThisPlaceDoesNotExist12345")
         self.assertIsNone(result)
 
-# Muss erst in get_coordinates implementiert werden damit der Test erfüllt werden kann.
+    # Muss erst in get_coordinates implementiert werden damit der Test erfüllt werden kann.
     """def test_none_existent_plz(self):
         result = get_coordinates("00000")
         self.assertIsNone(result)"""
 
 
-        
 def create_test_data() -> None:
     return [
         HikingRoute(1, "Wanderung Eins", "Bayern", "T5", 2, 13),
@@ -57,13 +56,13 @@ class TestGetDifficulty(unittest.TestCase):
         self.routes = create_test_data()
 
     def test_get_correct_difficulty_number(self) -> None:
-        test_result = get_route_difficulty_number(self.routes [0])
+        test_result = get_route_difficulty_number(self.routes[0])
         self.assertEqual(test_result, 5)
 
     def test_get_incorrect_difficulty_number(self) -> None:
-        test_result = get_route_difficulty_number(self.routes [1])
+        test_result = get_route_difficulty_number(self.routes[1])
         self.assertNotEqual(test_result, 2)
-        
+
 
 class TestGetDuration(unittest.TestCase):
     def setUp(self) -> None:
