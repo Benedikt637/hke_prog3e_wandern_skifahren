@@ -1,4 +1,1 @@
-from . import data
-from . import functions
-from . import project_info
-from . import user_interface
+from . import data, functions, project_info, user_interface

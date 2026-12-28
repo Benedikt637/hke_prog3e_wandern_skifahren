@@ -1,8 +1,7 @@
-
-import unittest
 import json
-import tempfile
 import shutil
+import tempfile
+import unittest
 from pathlib import Path
 
 from main.readers.JsonDataReader import JsonDataReader, _parse_float
@@ -28,7 +27,7 @@ class TestJsonDataReader(unittest.TestCase):
             "region": "Bayern",
             "schwierigkeit": "T2",
             "dauer": 4.5,
-            "laenge": 12.3
+            "laenge": 12.3,
         }
 
         routes = self.reader.read(self.create_file(data))
@@ -39,10 +38,7 @@ class TestJsonDataReader(unittest.TestCase):
         self.assertEqual(routes[0].distance, 12.3)
 
     def test_multiple_routes(self) -> None:
-        data = [
-            {"id": 1, "name": "Route A"},
-            {"id": 2, "name": "Route B"}
-        ]
+        data = [{"id": 1, "name": "Route A"}, {"id": 2, "name": "Route B"}]
 
         routes = self.reader.read(self.create_file(data))
 
@@ -52,20 +48,17 @@ class TestJsonDataReader(unittest.TestCase):
 
     def test_geojson_coordinates(self) -> None:
         data = {
-            "features": [{
-                "properties": {"id": 1, "name": "Geo Route"},
-                "geometry": {
-                    "coordinates": [[11.5, 47.2], [11.6, 47.3]]
+            "features": [
+                {
+                    "properties": {"id": 1, "name": "Geo Route"},
+                    "geometry": {"coordinates": [[11.5, 47.2], [11.6, 47.3]]},
                 }
-            }]
+            ]
         }
 
         routes = self.reader.read(self.create_file(data))
 
-        self.assertEqual(
-            routes[0].end_coordinates,
-            [[47.2, 11.5], [47.3, 11.6]]
-        )
+        self.assertEqual(routes[0].end_coordinates, [[47.2, 11.5], [47.3, 11.6]])
 
     def test_missing_attributes(self) -> None:
         routes = self.reader.read(self.create_file({"id": 1}))
@@ -85,7 +78,6 @@ class TestJsonDataReader(unittest.TestCase):
         routes = self.reader.read(self.create_file({"features": []}))
 
         self.assertEqual(routes, [])
-
 
 
 class TestParseFloat(unittest.TestCase):

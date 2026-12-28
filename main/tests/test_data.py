@@ -1,18 +1,15 @@
-
-import unittest
 import json
-import tempfile
 import shutil
+import tempfile
+import unittest
 from pathlib import Path
 
-from main.data import HikingRoute, DataAnalysis
+from main.data import DataAnalysis, HikingRoute
 
 
 class TestHikingRoute(unittest.TestCase):
     def setUp(self) -> None:
-        self.route = HikingRoute(
-            1, "Bergwanderung", "Bayern", "T2", 4.5, 12.3
-        )
+        self.route = HikingRoute(1, "Bergwanderung", "Bayern", "T2", 4.5, 12.3)
 
     def test_route_id(self) -> None:
         self.assertEqual(self.route.id, 1)
@@ -23,12 +20,9 @@ class TestHikingRoute(unittest.TestCase):
         self.assertEqual(self.route.n_samples(), 2)
 
 
-
 class TestDataAnalysis(unittest.TestCase):
     def setUp(self) -> None:
-        self.route = HikingRoute(
-            1, "Bergwanderung", "Bayern", "T2", 4.5, 12.3
-        )
+        self.route = HikingRoute(1, "Bergwanderung", "Bayern", "T2", 4.5, 12.3)
 
     def test_single_route(self) -> None:
         analysis = DataAnalysis(self.route)
@@ -37,10 +31,7 @@ class TestDataAnalysis(unittest.TestCase):
         self.assertEqual(analysis.data[0].name, "Bergwanderung")
 
     def test_multiple_routes(self) -> None:
-        routes = [
-            self.route,
-            HikingRoute(2, "Route B", "Bayern", "T3", 3, 8)
-        ]
+        routes = [self.route, HikingRoute(2, "Route B", "Bayern", "T3", 3, 8)]
 
         analysis = DataAnalysis(routes)
 
@@ -89,7 +80,7 @@ class TestDataAnalysisFiles(unittest.TestCase):
             "region": "Bayern",
             "schwierigkeit": "T2",
             "dauer": 4.5,
-            "laenge": 12.3
+            "laenge": 12.3,
         }
 
         file = self.create_file("route.json", data)
@@ -99,23 +90,9 @@ class TestDataAnalysisFiles(unittest.TestCase):
         self.assertEqual(analysis.data[0].name, "Bergwanderung")
 
     def test_from_files(self) -> None:
-        data1 = {
-            "id": 1,
-            "name": "Route A",
-            "region": "Bayern",
-            "schwierigkeit": "T2",
-            "dauer": 4,
-            "laenge": 10
-        }
+        data1 = {"id": 1, "name": "Route A", "region": "Bayern", "schwierigkeit": "T2", "dauer": 4, "laenge": 10}
 
-        data2 = {
-            "id": 2,
-            "name": "Route B",
-            "region": "Tirol",
-            "schwierigkeit": "T3",
-            "dauer": 5,
-            "laenge": 12
-        }
+        data2 = {"id": 2, "name": "Route B", "region": "Tirol", "schwierigkeit": "T3", "dauer": 5, "laenge": 12}
 
         file1 = self.create_file("route1.json", data1)
         file2 = self.create_file("route2.json", data2)

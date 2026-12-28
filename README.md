@@ -42,7 +42,7 @@ Epics:
 Anleitung:
 
 Notwendige libraries mit "py -m pip install -r requirements.txt" installieren (im Projekt Ordner ausführen)
-App starten mit "streamlit run app.py" (im Projekt Ordner ausführen)
+App starten mit "py -m streamlit run app.py" (im Projekt Ordner ausführen)
 Hinweise zum Projekt erhalten mit "py project_info.py" (im main Ordner ausführen)
 
 Testing Anleitung:

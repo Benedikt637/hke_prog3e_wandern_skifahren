@@ -23,11 +23,7 @@ class CsvDataReader:
             routes: List[HikingRoute] = []
 
             for row in rows:
-                properties = {
-                    key.strip().lower(): value
-                    for key, value in row.items()
-                    if key is not None
-                }
+                properties = {key.strip().lower(): value for key, value in row.items() if key is not None}
 
                 route_id = (
                     properties.get(
@@ -51,23 +47,14 @@ class CsvDataReader:
                     raw_coordinates = []
 
                 folium_coordinates = (
-                    [
-                        [latitude, longitude]
-                        for longitude, latitude, *_ in raw_coordinates
-                    ]
-                    if raw_coordinates
-                    else []
+                    [[latitude, longitude] for longitude, latitude, *_ in raw_coordinates] if raw_coordinates else []
                 )
 
                 routes.append(
                     HikingRoute(
                         route_id=route_id,
                         name=properties.get("name") or "Unknown Route",
-                        region=(
-                            properties.get("region")
-                            or properties.get("gebiet")
-                            or "Unknown Region"
-                        ),
+                        region=(properties.get("region") or properties.get("gebiet") or "Unknown Region"),
                         difficulty=(
                             properties.get("sac_skala")
                             or properties.get("schwierigkeit")
@@ -98,9 +85,7 @@ class CsvDataReader:
                                 ),
                             )
                         ),
-                        start_coordinates=(
-                            folium_coordinates[0] if folium_coordinates else []
-                        ),
+                        start_coordinates=(folium_coordinates[0] if folium_coordinates else []),
                         end_coordinates=folium_coordinates,
                     )
                 )

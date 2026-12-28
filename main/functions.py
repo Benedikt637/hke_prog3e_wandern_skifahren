@@ -7,13 +7,11 @@ from geopy.extra.rate_limiter import RateLimiter
 from geopy.geocoders import Nominatim
 
 from main.data import HikingRoute
-
+from main.user_interface import show_error
 
 RouteT = TypeVar("RouteT", bound=HikingRoute)
 
-_geocoder : Nominatim = Nominatim(
-    user_agent="hke_hiking_route_finder"
-)
+_geocoder: Nominatim = Nominatim(user_agent="hke_hiking_route_finder")
 
 _geocode_with_delay = RateLimiter(
     _geocoder.geocode,
@@ -31,10 +29,7 @@ def get_coordinates(place: str) -> tuple[float, float] | None:
         return None
 
     try:
-        result = _geocode_with_delay(
-            normalized_place,
-            timeout=10
-        )
+        result = _geocode_with_delay(normalized_place, timeout=10)
     except (GeocoderTimedOut, GeocoderServiceError):
         return None
 
@@ -52,19 +47,12 @@ def sort_by_name(routes: Sequence[RouteT], descending: bool = False) -> list[Rou
         reverse=descending,
     )
 
+
 def sort_by_difficulty(routes: Sequence[RouteT], descending: bool = False) -> list[RouteT]:
     """Sort routes by SAC difficulty."""
-    known_routes = [
-        route
-        for route in routes
-        if get_route_difficulty_number(route) is not None
-    ]
+    known_routes = [route for route in routes if get_route_difficulty_number(route) is not None]
 
-    unknown_routes = [
-        route
-        for route in routes
-        if get_route_difficulty_number(route) is None
-    ]
+    unknown_routes = [route for route in routes if get_route_difficulty_number(route) is None]
 
     known_routes.sort(
         key=lambda route: get_route_difficulty_number(route) or 0,
@@ -74,19 +62,15 @@ def sort_by_difficulty(routes: Sequence[RouteT], descending: bool = False) -> li
     return known_routes + unknown_routes
 
 
-def sort_optional_number(routes: Sequence[RouteT], attribute: str, descending: bool,) -> list[RouteT]:
+def sort_optional_number(
+    routes: Sequence[RouteT],
+    attribute: str,
+    descending: bool,
+) -> list[RouteT]:
     """Sort numeric values and place missing values at the end."""
-    known_routes = [
-        route
-        for route in routes
-        if getattr(route, attribute) is not None
-    ]
+    known_routes = [route for route in routes if getattr(route, attribute) is not None]
 
-    unknown_routes = [
-        route
-        for route in routes
-        if getattr(route, attribute) is None
-    ]
+    unknown_routes = [route for route in routes if getattr(route, attribute) is None]
 
     known_routes.sort(
         key=lambda route: getattr(route, attribute),
@@ -116,51 +100,35 @@ def sort_by_duration(routes: Sequence[RouteT], descending: bool = False) -> list
 
 def filter_by_difficulty(routes: Sequence[RouteT], difficulty: str) -> list[RouteT]:
     """Return routes with the requested difficulty."""
-    return [
-        route
-        for route in routes
-        if route.difficulty == difficulty
-    ]
+    return [route for route in routes if route.difficulty == difficulty]
 
 
 def filter_by_max_distance(routes: Sequence[RouteT], max_distance: float) -> list[RouteT]:
     """Return routes within the maximum distance."""
-    return [
-        route
-        for route in routes
-        if route.distance is not None
-        and route.distance <= max_distance
-    ]
+    return [route for route in routes if route.distance is not None and route.distance <= max_distance]
 
 
 def filter_by_max_duration(routes: Sequence[RouteT], max_duration: float) -> list[RouteT]:
     """Return routes within the maximum duration."""
-    return [
-        route
-        for route in routes
-        if route.duration is not None
-        and route.duration <= max_duration
-    ]
+    return [route for route in routes if route.duration is not None and route.duration <= max_duration]
 
 
-def filter_by_range(routes: Sequence[RouteT],
+def filter_by_range(
+    routes: Sequence[RouteT],
     min_distance: float,
     max_distance: float,
     min_duration: float,
     max_duration: float,
     min_difficulty: int,
-    max_difficulty: int,) -> list[RouteT]:
+    max_difficulty: int,
+) -> list[RouteT]:
     """Filter routes by distance, duration, and SAC difficulty."""
     filtered_routes = []
 
     for route in routes:
         difficulty = get_route_difficulty_number(route)
 
-        if (
-            route.distance is None
-            or route.duration is None
-            or difficulty is None
-        ):
+        if route.distance is None or route.duration is None or difficulty is None:
             continue
 
         if (
@@ -180,30 +148,19 @@ def calculate_distance(coordinate1: Sequence[float], coordinate2: Sequence[float
     """
     earth_radius_km = 6371.0
 
-    latitude1, longitude1 = map(
-        math.radians,
-        coordinate1
-    )
-    latitude2, longitude2 = map(
-        math.radians,
-        coordinate2
-    )
+    latitude1, longitude1 = map(math.radians, coordinate1)
+    latitude2, longitude2 = map(math.radians, coordinate2)
 
     delta_latitude = latitude2 - latitude1
     delta_longitude = longitude2 - longitude1
 
     haversine_value = (
         math.sin(delta_latitude / 2) ** 2
-        + math.cos(latitude1)
-        * math.cos(latitude2)
-        * math.sin(delta_longitude / 2) ** 2
+        + math.cos(latitude1) * math.cos(latitude2) * math.sin(delta_longitude / 2) ** 2
     )
 
     # Prevent floating-point errors outside the valid range.
-    haversine_value = min(
-        1.0,
-        max(0.0, haversine_value)
-    )
+    haversine_value = min(1.0, max(0.0, haversine_value))
 
     central_angle = 2 * math.atan2(
         math.sqrt(haversine_value),
@@ -214,70 +171,64 @@ def calculate_distance(coordinate1: Sequence[float], coordinate2: Sequence[float
 
 
 def filter_routes(
+    data_analysis,
+    distance_range,
+    duration_range,
+    difficulty_range,
+    start_place,
+    start_radius,
+    end_place,
+    end_radius,
+):
+    filtered_routes = filter_by_range(
         data_analysis,
-        distance_range,
-        duration_range,
-        difficulty_range,
-        start_place,
-        start_radius,
-        end_place,
-        end_radius,):
-        filtered_routes = filter_by_range(
-            data_analysis,
-            distance_range[0],
-            distance_range[1],
-            duration_range[0],
-            duration_range[1],
-            difficulty_range[0],
-            difficulty_range[1],
-        )
+        distance_range[0],
+        distance_range[1],
+        duration_range[0],
+        duration_range[1],
+        difficulty_range[0],
+        difficulty_range[1],
+    )
 
-        start_coordinates = None
+    start_coordinates = None
 
-        if start_place.strip():
+    if start_place.strip():
 
-            start_coordinates = get_coordinates(
-                start_place
-            )
+        start_coordinates = get_coordinates(start_place)
 
-            if start_coordinates is None:
-                show_error(
-                    f"Startort '{start_place}' wurde nicht gefunden."
-                )
-                return None
+        if start_coordinates is None:
+            show_error(f"Startort '{start_place}' wurde nicht gefunden.")
+            return None
 
-        end_coordinates = None
+    end_coordinates = None
 
-        if end_place.strip():
+    if end_place.strip():
 
-            end_coordinates = get_coordinates(
-                end_place
-            )
+        end_coordinates = get_coordinates(end_place)
 
-            if end_coordinates is None:
-                show_error(
-                    f"Endort '{end_place}' wurde nicht gefunden."
-                )
-                return None
+        if end_coordinates is None:
+            show_error(f"Endort '{end_place}' wurde nicht gefunden.")
+            return None
 
-        filtered_routes = filter_by_start_and_end(
-            filtered_routes,
-            start_coordinates=start_coordinates,
-            end_coordinates=end_coordinates,
-            start_radius=start_radius,
-            end_radius=end_radius,
-        )
+    filtered_routes = filter_by_start_and_end(
+        filtered_routes,
+        start_coordinates=start_coordinates,
+        end_coordinates=end_coordinates,
+        start_radius=start_radius,
+        end_radius=end_radius,
+    )
 
-        return filtered_routes
+    return filtered_routes
 
 
-def filter_by_start_and_end(routes: Sequence[RouteT],
-start_coordinates: Sequence[float] | None = None,
+def filter_by_start_and_end(
+    routes: Sequence[RouteT],
+    start_coordinates: Sequence[float] | None = None,
     end_coordinates: Sequence[float] | None = None,
     start_radius: float | None = None,
-    end_radius: float | None = None,) -> list[RouteT]:
-
-    """ A missing location disables the corresponding location filter. All values in kilometers """
+    end_radius: float | None = None,
+) -> list[RouteT]:
+    """A missing location disables the corresponding location filter. All values in kilometers"""
     filtered_routes = []
 
     for route in routes:
@@ -312,6 +263,7 @@ start_coordinates: Sequence[float] | None = None,
 
     return filtered_routes
 
+
 def get_route_difficulty_number(route: HikingRoute) -> int | None:
     try:
         difficulty = route.difficulty.strip().upper()
@@ -319,18 +271,12 @@ def get_route_difficulty_number(route: HikingRoute) -> int | None:
     except (ValueError, AttributeError):
         return None
 
+
 def get_route_duration(route_data):
-    duration = [
-        route.duration
-        for route in route_data
-        if route.duration is not None
-    ]
+    duration = [route.duration for route in route_data if route.duration is not None]
     return duration
 
+
 def get_route_distance(route_data):
-    distance = [
-        route.distance
-        for route in route_data
-        if route.distance is not None
-    ]
+    distance = [route.distance for route in route_data if route.distance is not None]
     return distance
